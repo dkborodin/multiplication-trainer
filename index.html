@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Тренажёр таблицы умножения</title>
-<meta name="claude:search" content="A pastel blue kawaii-style multiplication table trainer for children, with a cute lop-eared bunny that reacts to answers and a progress page that compares the first day with today. The player answers one large question at a time on a number pad, gets a strategy hint and a dot picture after a mistake, and watches a coloured 2 to 9 times table fill in as facts are learned. Works like spaced-repetition flashcards, with optional hours-to-minutes questions and a Russian or French interface.">
+<meta name="claude:search" content="A pastel blue kawaii-style multiplication table trainer for children, with a chosen bunny or duckling friend that reacts to answers and wears outfits bought with hearts and a progress page that compares the first day with today. The player answers one large question at a time on a number pad, gets a strategy hint and a dot picture after a mistake, and watches a coloured 2 to 9 times table fill in as facts are learned. Works like spaced-repetition flashcards, with optional hours-to-minutes questions and a Russian or French interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mochiy+Pop+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,42 @@ h1{font:400 clamp(24px,4vw,36px)/1.15 'Mochiy Pop One',Fredoka,sans-serif;margin
 .q .small{font:600 clamp(34px,6vw,52px)/1.1 Fredoka,sans-serif}
 .ans{display:inline-block;min-width:2.2ch;border-bottom:6px solid var(--sun);color:var(--ink)}
 .ans.empty{color:var(--soft)}
-.cat{display:block;width:110px;height:74px;margin:8px auto 0}
+.cat{display:block;width:100px;height:85px;margin:4px auto 0;overflow:visible}
+.cat .e1{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+.cat .ears{animation:wig 3.2s ease-in-out infinite;transform-box:view-box;transform-origin:60px 40px}
+@keyframes wig{0%,80%,100%{transform:none}86%{transform:rotate(-3deg)}92%{transform:rotate(3deg)}}
+.fb.gold{color:#c98a00;font-size:20px}
+.rt{text-align:center;font-weight:800;margin:4px 0 2px;color:var(--soft)}
+.ans.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hello{text-align:center;display:flex;flex-direction:column;gap:10px;margin:auto 0}
+.pets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}
+.petb{background:var(--cell);border:3px solid transparent;border-radius:20px;padding:10px 6px;cursor:pointer;font:700 18px Fredoka,sans-serif;color:var(--ink)}
+.petb[aria-pressed=true]{border-color:var(--sun);background:#fff}
+.petb .cat{width:100%;max-width:130px;height:auto;aspect-ratio:136/116}
+.nm{font-weight:800}
+#nm{font:700 20px Fredoka,sans-serif;text-align:center;padding:10px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:#fff;width:100%;max-width:320px;margin:0 auto}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip.sm{min-height:36px;padding:4px 12px;font-size:14px;border-color:var(--line);background:var(--cell);color:var(--ink)}
+.chip.sm[aria-pressed=true]{background:var(--ink);color:#fff}
+.langs{display:flex;gap:8px}
+.petwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
+.stage{text-align:center;background:var(--cell);border-radius:20px;padding:16px}
+.stage .cat{width:min(240px,100%);height:auto;aspect-ratio:136/116}
+.bal{font:700 20px Fredoka,sans-serif;margin:0 0 12px}.bal b{color:var(--red)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.item{background:var(--cell);border-radius:16px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:4px;border:3px solid transparent}
+.item.on{border-color:var(--grn);background:#fff}
+.item .mini .cat{width:84px;height:72px}
+.item b{font-size:14px}
+.item button{font:700 14px Nunito,sans-serif;border:0;border-radius:10px;min-height:38px;cursor:pointer;background:#fff;color:var(--ink)}
+.item button.buy{background:var(--sun);color:#fff}
+.item button:disabled{opacity:.55;cursor:default}
+details.parents{margin-top:22px;border-top:2px dashed var(--line);padding-top:10px}
+details.parents summary{font:700 16px Nunito,sans-serif;color:var(--soft);cursor:pointer;min-height:40px;display:flex;align-items:center}
+@media(max-width:700px){.petwrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.cat .e1,.cat .ears,.ans.shake{animation:none}}
 .cat .e2,.cat .e3,.cat .sp,.cat .tr{display:none}
 .cat.happy .e1,.cat.sad .e1{display:none}.cat.happy .e2,.cat.happy .sp{display:inline}.cat.sad .e3{display:inline}
 .cat.happy{animation:hop .5s ease}
@@ -113,7 +148,7 @@ h2{font:700 22px/1.1 Fredoka,sans-serif;margin:0 0 4px}
 h3{font:700 18px Fredoka,sans-serif;margin:18px 0 8px}
 .copy{font:700 15px Nunito,sans-serif;border:0;border-radius:12px;background:var(--sun);color:#fff;min-height:44px;padding:0 18px;cursor:pointer;margin-top:18px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.wrap{padding:10px 12px 28px}header{margin-bottom:10px}h1{font-size:22px}.chip{min-height:40px;padding:6px 12px;font-size:14px}#play{min-height:calc(100svh - 80px);display:flex;flex-direction:column;padding:14px}.q{margin:auto 0 0}.pad{margin-top:auto;max-width:none;width:100%;gap:8px}.pad button{min-height:clamp(58px,9svh,76px);font-size:30px}.fb{min-height:52px;font-size:18px}.next{width:100%;margin-top:auto}.dots span{width:11px;height:11px}.cat{width:88px;height:60px;margin-top:2px}.panel{border-radius:20px}}
+@media(max-width:600px){.wrap{padding:10px 12px 28px}header{margin-bottom:10px}h1{font-size:22px}.chip{min-height:40px;padding:6px 12px;font-size:14px}#play{min-height:calc(100svh - 80px);display:flex;flex-direction:column;padding:14px}.q{margin:auto 0 0}.pad{margin-top:auto;max-width:none;width:100%;gap:8px}.pad button{min-height:clamp(58px,9svh,76px);font-size:30px}.fb{min-height:52px;font-size:18px}.next{width:100%;margin-top:auto}.dots span{width:11px;height:11px}.cat{width:80px;height:68px;margin-top:2px}.panel{border-radius:20px}}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
 </head>
@@ -123,12 +158,12 @@ h3{font:700 18px Fredoka,sans-serif;margin:18px 0 8px}
   <h1 id="t-title">Tables de multiplication</h1>
   <div class="tools">
     <button class="chip" id="v-play" aria-pressed="true">Jouer</button>
+    <button class="chip" id="v-pet" aria-pressed="false">Mon ami</button>
     <button class="chip" id="v-prog" aria-pressed="false">Progrès</button>
-    <button class="chip" id="l-ru" aria-pressed="false">RU</button>
-    <button class="chip" id="l-fr" aria-pressed="true">FR</button>
   </div>
 </header>
 <section class="panel" id="prog" hidden></section>
+<section class="panel" id="pet" hidden></section>
 <div class="grid" id="game">
   <section class="panel" id="play" aria-live="polite"></section>
   <section class="panel">
@@ -139,6 +174,8 @@ h3{font:700 18px Fredoka,sans-serif;margin:18px 0 8px}
     <div class="opts">
       <label><input type="checkbox" id="o-time"><span id="t-time">Ajouter des questions d’heures (heures → minutes)</span></label>
       <label><input type="checkbox" id="o-easy"><span id="t-easy">Sans ×2 et ×5 (je les connais)</span></label>
+      <label><input type="checkbox" id="o-snd"><span id="t-snd">Sons</span></label>
+      <div class="langs"><button class="chip sm" id="l-ru" aria-pressed="false">RU</button><button class="chip sm" id="l-fr" aria-pressed="true">FR</button></div>
       <button class="link" id="reset"></button>
       <div id="confirm"></div>
     </div>
@@ -150,7 +187,9 @@ h3{font:700 18px Fredoka,sans-serif;margin:18px 0 8px}
 const T={
 ru:{title:'Таблица умножения',map:'Моя таблица',mapsub:'Каждый выученный пример закрашивается зелёным.',time:'Добавлять задачи на время (часы → минуты)',easy:'Без ×2 и ×5 (их уже знаю)',reset:'Начать сначала',
  sure:'Стереть весь прогресс?',yes:'Да, стереть',no:'Нет',lg:['новый','учу','почти','знаю!'],
- fast:['Супер!','Молния!','Вот это скорость!','Ух ты, как быстро!','Зайка в восторге!','Ты звёздочка!','Огонь!','Мозг работает!','Чемпионка!','Как ракета!','Wow!','Блестяще!'],ok:['Верно!','Правильно!','Да!','Умница!','Точно!','Так держать!','Отлично!','Ура!','Получилось!','Классно!'],wrong:['Почти! Правильно:','Ничего страшного! Ответ:','Ой! Это:','Бывает! Правильно:','Зайка подсказывает:'],combo:n=>`${n} подряд!`,help:'Зайка поможет?',tip:'Подсказка:',gift:['Сюрприз!','Новая наклейка!','Смотри, что нашлось!','Какая милота!','Подарочек!','Ура, наклейка!'],dup:(x,n)=>`Ещё одна: ${x}! Теперь их ${n}`,newOne:x=>`Это ${x}`,cont:'Продолжить',soon:n=>`Сюрприз через ${n}`,album:'Мои наклейки',albumSub:(a,b)=>`Собрано ${a} из ${b}. Сюрприз каждые 5 вопросов.`,round:'Наклейки за раунд',next:'Дальше',
+ fast:['Супер!','Молния!','Вот это скорость!','Ух ты, как быстро!','{n} в восторге!','Ты звёздочка!','Огонь!','Мозг работает!','Чемпионка!','Как ракета!','Wow!','Блестяще!'],ok:['Верно!','Правильно!','Да!','Умница!','Точно!','Так держать!','Отлично!','Ура!','Получилось!','Классно!'],wrong:['Почти! Правильно:','Ничего страшного! Ответ:','Ой! Это:','Бывает! Правильно:','{n} подсказывает:'],combo:n=>`${n} подряд!`,master:(a,b)=>`Ты знаешь ${a}×${b} навсегда!`,retype:'Напиши правильный ответ:',fixed:['Вот!','Молодец!','Теперь ты знаешь!','Точно!','Запомнила!'],
+ friend:'Мой друг',hello:'Выбери себе друга',nameQ:'Как его зовут?',go:'Поехали!',pets:['Зайчик','Уточка'],wardrobe:'Гардероб',have:n=>`У тебя ${n} ♥`,wear:'Надеть',off:'Снять',buy:'Купить',need:n=>`Ещё ${n} ♥`,save:'Сохранить',shopSub:'Сердечки даются за быстрые ответы. Наряжай друга!',snd:'Звуки',parents:'Для родителей',
+ items:{bow:'Бантик',flower:'Цветочек',glasses:'Очки',hat:'Колпачок',hearts:'Очки-сердечки',bowtie:'Бабочка',crown:'Корона'},help:'{n} поможет?',tip:'Подсказка:',gift:['Сюрприз!','Новая наклейка!','Смотри, что нашлось!','Какая милота!','Подарочек!','Ура, наклейка!'],dup:(x,n)=>`Ещё одна: ${x}! Теперь их ${n}`,newOne:x=>`Это ${x}`,cont:'Продолжить',soon:n=>`Сюрприз через ${n}`,album:'Мои наклейки',albumSub:(a,b)=>`Собрано ${a} из ${b}. Сюрприз каждые 5 вопросов.`,round:'Наклейки за раунд',next:'Дальше',
  h:'ч',m:'мин',q:'вопрос',of:'из',done:'Раунд пройден!',again:'Ещё раунд',learned:'Выучено',facts:'примеров',
  fastN:n=>`Быстрых ответов: ${n}`,streak:n=>`Дней подряд: ${n}`,
  h9:(n)=>`${n}×9 = ${n}×10 − ${n} = ${n*10} − ${n} = ${n*9}`,
@@ -167,7 +206,9 @@ ru:{title:'Таблица умножения',map:'Моя таблица',mapsub
  P:{title:'Прогресс',empty:'Пока пусто. Сыграйте раунд, и здесь появится первый день.',sub:(x,y)=>`Первый день (${x}) и последний (${y})`,was:'было',learned:'Выучено',acc:'Верно',time:'Время ответа',streak:'Дней подряд',hard:'Чаще всего ошибается',byday:'По дням',day:'День',s:'с',copy:'Скопировать отчёт',copied:'Скопировано',nocopy:'Не удалось скопировать',q:'вопросов'}},
 fr:{title:'Tables de multiplication',map:'Ma table',mapsub:'Chaque calcul appris devient vert.',time:'Ajouter des questions d’heures (heures → minutes)',easy:'Sans ×2 et ×5 (je les connais)',reset:'Tout recommencer',
  sure:'Effacer toute la progression ?',yes:'Oui, effacer',no:'Non',lg:['nouveau','j’apprends','presque','je sais !'],
- fast:['Super !','Éclair !','Trop rapide !','Waouh !','Le lapin est ravi !','Tu brilles !','Fusée !','Génial !','Championne !','Incroyable !','Magique !','Top !'],ok:['Juste !','Bravo !','Oui !','Bien joué !','Exact !','Continue comme ça !','Chouette !','Youpi !','Réussi !','Trop bien !'],wrong:['Presque ! C’est','Pas grave ! C’est','Oups ! C’est','Ça arrive ! C’est','Le lapin t’aide :'],combo:n=>`${n} de suite !`,help:'Le lapin peut t’aider ?',tip:'Indice :',gift:['Surprise !','Nouvel autocollant !','Regarde ce que tu as trouvé !','Trop mignon !','Un petit cadeau !','Youpi, un autocollant !'],dup:(x,n)=>`Encore : ${x} ! Tu en as ${n}`,newOne:x=>`C’est : ${x}`,cont:'Continuer',soon:n=>`Surprise dans ${n}`,album:'Mes autocollants',albumSub:(a,b)=>`${a} sur ${b} trouvés. Une surprise toutes les 5 questions.`,round:'Autocollants de la manche',next:'Suivant',
+ fast:['Super !','Éclair !','Trop rapide !','Waouh !','{n} applaudit !','Tu brilles !','Fusée !','Génial !','Championne !','Incroyable !','Magique !','Top !'],ok:['Juste !','Bravo !','Oui !','Bien joué !','Exact !','Continue comme ça !','Chouette !','Youpi !','Réussi !','Trop bien !'],wrong:['Presque ! C’est','Pas grave ! C’est','Oups ! C’est','Ça arrive ! C’est','{n} t’aide :'],combo:n=>`${n} de suite !`,master:(a,b)=>`Tu connais ${a}×${b} pour toujours !`,retype:'Écris la bonne réponse :',fixed:['Voilà !','Bien joué !','Maintenant tu le sais !','Parfait !','Bravo !'],
+ friend:'Mon ami',hello:'Choisis ton ami',nameQ:'Comment s’appelle-t-il ?',go:'C’est parti !',pets:['Lapin','Canard'],wardrobe:'Garde-robe',have:n=>`Tu as ${n} ♥`,wear:'Mettre',off:'Enlever',buy:'Acheter',need:n=>`Encore ${n} ♥`,save:'OK',shopSub:'Gagne des ♥ en répondant vite. Habille ton ami !',snd:'Sons',parents:'Pour les parents',
+ items:{bow:'Nœud',flower:'Fleur',glasses:'Lunettes',hat:'Chapeau de fête',hearts:'Lunettes cœurs',bowtie:'Nœud papillon',crown:'Couronne'},help:'{n} peut t’aider ?',tip:'Indice :',gift:['Surprise !','Nouvel autocollant !','Regarde ce que tu as trouvé !','Trop mignon !','Un petit cadeau !','Youpi, un autocollant !'],dup:(x,n)=>`Encore : ${x} ! Tu en as ${n}`,newOne:x=>`C’est : ${x}`,cont:'Continuer',soon:n=>`Surprise dans ${n}`,album:'Mes autocollants',albumSub:(a,b)=>`${a} sur ${b} trouvés. Une surprise toutes les 5 questions.`,round:'Autocollants de la manche',next:'Suivant',
  h:'h',m:'min',q:'question',of:'sur',done:'Manche terminée !',again:'Encore une manche',learned:'Appris',facts:'calculs',
  fastN:n=>`Réponses rapides : ${n}`,streak:n=>`Jours d’affilée : ${n}`,
  h9:(n)=>`${n}×9 = ${n}×10 − ${n} = ${n*10} − ${n} = ${n*9}`,
@@ -211,7 +252,7 @@ const STK=[
 ];
 const stkSVG=i=>`<svg viewBox="0 0 100 100" aria-hidden="true">${STK[i][2]}</svg>`;
 const k=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
-const blank=()=>{const box={};for(const a of N)for(const b of N)if(a<=b)box[k(a,b)]=(a===2||b===2||a===5||b===5)?1:0;return{box,lang:'fr',time:true,easy:false,stars:0,day:'',streak:0,stk:{},lastStk:[]}};
+const blank=()=>{const box={};for(const a of N)for(const b of N)if(a<=b)box[k(a,b)]=(a===2||b===2||a===5||b===5)?1:0;return{box,lang:'fr',time:true,easy:false,stars:0,day:'',streak:0,stk:{},lastStk:[],sound:true,spent:0,own:{},wear:{}}};
 let S;
 const load=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||d||blank();const b=blank();for(const x in b.box)if(!(x in s.box))s.box[x]=b.box[x];return s};
 const save=()=>{if(S)S.round=R&&phase!=='end'?{R,cur,phase,last}:null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -222,7 +263,7 @@ const pool=()=>Object.keys(S.box).filter(x=>{if(!S.easy)return true;const[a,b]=x
 const W=[6,3,1.5,.4];
 function pick(){
   if(R.retry.length&&R.retry[0].at<=R.n){return R.retry.shift().q}
-  if(S.time&&Math.random()<.2){const h=1+Math.floor(Math.random()*4),ms=[0,0,15,30,45,10,20,40,50],m=ms[Math.floor(Math.random()*ms.length)];return{kind:'t',h,m,ans:h*60+m,key:'t'+h+'-'+m}}
+  if(S.time&&!R.tq&&R.n>2&&Math.random()<.12){R.tq=1;const h=1+Math.floor(Math.random()*4),ms=[0,0,15,30,45,10,20,40,50],m=ms[Math.floor(Math.random()*ms.length)];return{kind:'t',h,m,ans:h*60+m,key:'t'+h+'-'+m}}
   const p=pool().filter(x=>x!==last);let tot=0;for(const x of p)tot+=W[S.box[x]];let r=Math.random()*tot,sel=p[0];
   for(const x of p){r-=W[S.box[x]];if(r<=0){sel=x;break}}
   let[a,b]=sel.split('x').map(Number);if(Math.random()<.5)[a,b]=[b,a];
@@ -235,7 +276,7 @@ function hint(q){
   return l.h3(a);
 }
 const recent={};
-function say(arr,tag){const r=recent[tag]=recent[tag]||[];let c=arr.map((_,i)=>i).filter(i=>!r.includes(i));if(!c.length)c=arr.map((_,i)=>i);const i=c[Math.floor(Math.random()*c.length)];r.push(i);if(r.length>Math.min(4,arr.length-1))r.shift();return arr[i]}
+function say(arr,tag){const r=recent[tag]=recent[tag]||[];let c=arr.map((_,i)=>i).filter(i=>!r.includes(i));if(!c.length)c=arr.map((_,i)=>i);const i=c[Math.floor(Math.random()*c.length)];r.push(i);if(r.length>Math.min(4,arr.length-1))r.shift();return arr[i].replace('{n}',esc(S.name||''))}
 function giveSticker(){S.stk=S.stk||{};S.lastStk=S.lastStk||[];const all=STK.map((_,i)=>i),fresh=all.filter(i=>!S.stk[i]);let c=fresh.length?fresh:all.filter(i=>!S.lastStk.includes(i));const i=c[Math.floor(Math.random()*c.length)];S.stk[i]=(S.stk[i]||0)+1;S.lastStk.push(i);if(S.lastStk.length>5)S.lastStk.shift();return i}
 function newRound(){R={n:0,fast:0,retry:[],run:0,gifts:[]};ask()}
 function ask(){R.n++;cur=pick();last=cur.key;input='';phase='ask';t0=Date.now();save();draw()}
@@ -245,21 +286,64 @@ function exprHTML(){
   return `<div class="expr">${cur.a} × ${cur.b} = ${a}</div>`;
 }
 function dots(a,b){let s='';for(let r=0;r<a;r++)for(let c=0;c<b;c++)s+=`<span class="${c>=5?'f':''}"></span>`;return `<div class="dots" style="grid-template-columns:repeat(${b},14px)" aria-label="${L().dotsCap(a,b)}">${s}</div>`}
-function cat(m){return `<svg class="cat ${m}" viewBox="-8 10 136 92" aria-hidden="true">
-<g stroke="#2f4a78" stroke-width="4" fill="#fff"><ellipse cx="14" cy="60" rx="13" ry="30" transform="rotate(22 14 60)"/><ellipse cx="106" cy="60" rx="13" ry="30" transform="rotate(-22 106 60)"/></g>
-<g fill="#ffd3e2"><ellipse cx="15" cy="62" rx="6" ry="20" transform="rotate(22 15 62)"/><ellipse cx="105" cy="62" rx="6" ry="20" transform="rotate(-22 105 62)"/></g>
-<ellipse cx="60" cy="58" rx="44" ry="35" fill="#fff" stroke="#2f4a78" stroke-width="4"/>
-<path d="M50 25 Q55 17 60 24 Q65 17 70 25" fill="#fff" stroke="#2f4a78" stroke-width="3.5" stroke-linejoin="round"/>
-<g class="e1"><ellipse cx="43" cy="56" rx="5" ry="6.5" fill="#3b86d8"/><ellipse cx="77" cy="56" rx="5" ry="6.5" fill="#3b86d8"/><circle cx="44.5" cy="53.5" r="2" fill="#fff"/><circle cx="78.5" cy="53.5" r="2" fill="#fff"/></g>
+const NAMES=[['Mochi','Nuage','Guimauve','Lulu'],['Pépite','Coin-Coin','Plume','Bulle']];
+const HEART=(x,y,c)=>`<path d="M${x} ${y+8} C${x-14} ${y-1} ${x-10} ${y-12} ${x} ${y-5} C${x+10} ${y-12} ${x+14} ${y-1} ${x} ${y+8}Z" fill="${c}" stroke="#2f4a78" stroke-width="2.5" stroke-linejoin="round"/>`;
+const ITEMS=[
+['bow','head',5,`<g transform="translate(82 24)"><path d="M0 0 L-14 -9 L-14 9Z M0 0 L14 -9 L14 9Z" fill="#ff9cc0" stroke="#2f4a78" stroke-width="2.5" stroke-linejoin="round"/><circle r="4.5" fill="#ff6f91" stroke="#2f4a78" stroke-width="2.5"/></g>`],
+['flower','head',8,`<g transform="translate(82 24)">${[0,1,2,3,4].map(i=>{const a=i*1.2566;return `<circle cx="${(8*Math.cos(a)).toFixed(1)}" cy="${(8*Math.sin(a)).toFixed(1)}" r="6.5" fill="#fff" stroke="#2f4a78" stroke-width="2"/>`}).join('')}<circle r="5" fill="#ffd84d" stroke="#2f4a78" stroke-width="2"/></g>`],
+['glasses','face',10,`<g fill="#ffffff44" stroke="#2f4a78" stroke-width="3"><circle cx="43" cy="56" r="11"/><circle cx="77" cy="56" r="11"/><path d="M54 55 Q60 50 66 55" fill="none"/></g>`],
+['hat','head',12,`<path d="M44 28 L60 -6 L76 28Z" fill="#9fd0ff" stroke="#2f4a78" stroke-width="3" stroke-linejoin="round"/><path d="M50 16 L70 16 M54 6 L66 6" stroke="#fff" stroke-width="3"/><circle cx="60" cy="-7" r="5.5" fill="#ff9cc0" stroke="#2f4a78" stroke-width="2.5"/>`],
+['hearts','face',15,HEART(43,56,'#ff9cc0cc')+HEART(77,56,'#ff9cc0cc')+`<path d="M53 53 Q60 49 67 53" fill="none" stroke="#2f4a78" stroke-width="2.5"/>`],
+['bowtie','neck',18,`<g transform="translate(60 93)"><path d="M0 0 L-13 -8 L-13 8Z M0 0 L13 -8 L13 8Z" fill="#4ea3ee" stroke="#2f4a78" stroke-width="2.5" stroke-linejoin="round"/><circle r="4" fill="#2f84d0" stroke="#2f4a78" stroke-width="2.5"/></g>`],
+['crown','head',25,`<path d="M40 28 L41 4 L51 16 L60 -2 L69 16 L79 4 L80 28Z" fill="#ffd84d" stroke="#2f4a78" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="20" r="3.5" fill="#ff6f91"/><circle cx="48" cy="22" r="2.5" fill="#8fd0ff"/><circle cx="72" cy="22" r="2.5" fill="#8fd0ff"/>`],
+];
+const bal=()=>(S.stars||0)-(S.spent||0);
+function cat(m,wear,petId){const pt=petId??S.pet??0,w=wear||S.wear||{},acc=sl=>{const it=ITEMS.find(x=>x[0]===w[sl]);return it?it[3]:''};
+const duck=pt===1,body=duck?'#fff4b0':'#fff';
+return `<svg class="cat ${m}" viewBox="-8 -14 136 116" aria-hidden="true">
+${duck?`<g class="ears"><ellipse cx="18" cy="72" rx="11" ry="15" fill="${body}" stroke="#2f4a78" stroke-width="4" transform="rotate(25 18 72)"/><ellipse cx="102" cy="72" rx="11" ry="15" fill="${body}" stroke="#2f4a78" stroke-width="4" transform="rotate(-25 102 72)"/></g>`:
+`<g class="ears"><g stroke="#2f4a78" stroke-width="4" fill="#fff"><ellipse cx="14" cy="60" rx="13" ry="30" transform="rotate(22 14 60)"/><ellipse cx="106" cy="60" rx="13" ry="30" transform="rotate(-22 106 60)"/></g>
+<g fill="#ffd3e2"><ellipse cx="15" cy="62" rx="6" ry="20" transform="rotate(22 15 62)"/><ellipse cx="105" cy="62" rx="6" ry="20" transform="rotate(-22 105 62)"/></g></g>`}
+${acc('neck')}
+<ellipse cx="60" cy="58" rx="44" ry="35" fill="${body}" stroke="#2f4a78" stroke-width="4"/>
+${duck?`<path d="M52 25 Q50 12 58 16 Q60 6 64 16 Q72 12 68 25" fill="${body}" stroke="#2f4a78" stroke-width="3.5" stroke-linejoin="round"/>`:`<path d="M50 25 Q55 17 60 24 Q65 17 70 25" fill="#fff" stroke="#2f4a78" stroke-width="3.5" stroke-linejoin="round"/>`}
+<g class="e1"><ellipse cx="43" cy="56" rx="5" ry="6.5" fill="${duck?'#2f4a78':'#3b86d8'}"/><ellipse cx="77" cy="56" rx="5" ry="6.5" fill="${duck?'#2f4a78':'#3b86d8'}"/><circle cx="44.5" cy="53.5" r="2" fill="#fff"/><circle cx="78.5" cy="53.5" r="2" fill="#fff"/></g>
 <g class="e2" fill="none" stroke="#2f4a78" stroke-width="4" stroke-linecap="round"><path d="M35 58 Q42 49 49 58 M71 58 Q78 49 85 58"/></g>
 <g class="e3" fill="none" stroke="#2f4a78" stroke-width="4" stroke-linecap="round"><path d="M36 52 L47 57 L36 61 M84 52 L73 57 L84 61"/></g>
-<ellipse cx="32" cy="68" rx="8" ry="5" fill="#ffc2d6"/><ellipse cx="88" cy="68" rx="8" ry="5" fill="#ffc2d6"/>
-<path d="M56 63 L64 63 L60 67 Z" fill="#ffa3c0" stroke="none"/><path d="M53 70 Q56.5 75 60 70 Q63.5 75 67 70" fill="none" stroke="#2f4a78" stroke-width="3.5" stroke-linecap="round"/>
-<g class="sp" fill="#ffd34d"><path d="M8 20 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M110 70 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
-<path class="tr" d="M86 63 q-4 9 0 12 q4 -3 0 -12z" fill="#8fd0ff"/>
+<ellipse cx="30" cy="68" rx="8" ry="5" fill="#ffc2d6"/><ellipse cx="90" cy="68" rx="8" ry="5" fill="#ffc2d6"/>
+${duck?`<ellipse cx="60" cy="69" rx="13" ry="7" fill="#ffb35c" stroke="#2f4a78" stroke-width="3"/><path d="M48 69 Q60 72 72 69" fill="none" stroke="#2f4a78" stroke-width="2.5"/>`:`<path d="M56 63 L64 63 L60 67 Z" fill="#ffa3c0"/><path d="M53 70 Q56.5 75 60 70 Q63.5 75 67 70" fill="none" stroke="#2f4a78" stroke-width="3.5" stroke-linecap="round"/>`}
+${acc('face')}${acc('head')}
+<g class="sp" fill="#ffd34d"><path d="M2 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M112 74 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
 </svg>`}
+let AC=null;
+function snd(t){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const seq={ok:[660,880],fast:[660,880,1175],bad:[330,262],gift:[523,659,784,1047],buy:[880,1320],master:[523,659,784,1047,1319]}[t]||[];
+  seq.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+i*.09;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.28);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+.3)})}catch(e){}}
+function hello(el){const l=L();let pick=S.pet??0,name=S.name||'';
+  const ren=()=>{el.innerHTML=`<div class="hello"><h2>${l.hello}</h2><div class="pets">${[0,1].map(i=>`<button class="petb" data-p="${i}" aria-pressed="${pick===i}">${cat(i===pick?'happy':'',{},i)}<span>${l.pets[i]}</span></button>`).join('')}</div>
+    <label class="nm" for="nm">${l.nameQ}</label><input id="nm" maxlength="14" autocomplete="off" value="">
+    <div class="sugg">${NAMES[pick].map(n=>`<button class="chip sm" data-n="${n}">${n}</button>`).join('')}</div>
+    <button class="next" id="go">${l.go}</button></div>`;
+    $('nm').value=name;$('nm').oninput=e=>{name=e.target.value};
+    el.querySelectorAll('.petb').forEach(b=>b.onclick=()=>{pick=+b.dataset.p;ren()});
+    el.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{name=b.dataset.n;$('nm').value=name});
+    $('go').onclick=()=>{S.pet=pick;S.name=(name.trim()||NAMES[pick][0]).slice(0,14);snd('ok');save();draw();if(view==='pet')drawPet()}};
+  ren()}
+function drawPet(){const l=L(),el=$('pet');if(S.pet==null){el.innerHTML='';hello(el);return}
+  const w=S.wear||{};S.own=S.own||{};
+  el.innerHTML=`<div class="petwrap"><div class="stage">${cat('happy')}<h2>${esc(S.name)}</h2><button class="link" id="chg">${l.pets[S.pet]} · ${l.save==='OK'?'Changer':'Изменить'}</button></div>
+  <div><h2>${l.wardrobe}</h2><p class="sub">${l.shopSub}</p><p class="bal">${l.have(bal())}</p>
+  <div class="shop">${ITEMS.map(([id,sl,pr])=>{const own=S.own[id],on=w[sl]===id;const btn=on?`<button data-off="${sl}">${l.off}</button>`:own?`<button data-on="${id}">${l.wear}</button>`:bal()>=pr?`<button class="buy" data-buy="${id}">${l.buy} ${pr} ♥</button>`:`<button disabled>${l.need(pr-bal())}</button>`;
+    return `<div class="item${on?' on':''}"><div class="mini">${cat('',{[sl]:id})}</div><b>${l.items[id]}</b>${btn}</div>`}).join('')}</div></div></div>`;
+  el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=ITEMS.find(x=>x[0]===b.dataset.buy);if(bal()<it[2])return;S.spent=(S.spent||0)+it[2];S.own[it[0]]=true;S.wear=S.wear||{};S.wear[it[1]]=it[0];snd('buy');save();drawPet()});
+  el.querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>{const it=ITEMS.find(x=>x[0]===b.dataset.on);S.wear=S.wear||{};S.wear[it[1]]=it[0];snd('ok');save();drawPet()});
+  el.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{delete S.wear[b.dataset.off];save();drawPet()});
+  $('chg').onclick=()=>{el.innerHTML='';hello(el)};
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function draw(){
   const l=L(),el=$('play');
+  if(S.pet==null){clearTimeout(helpT);hello(el);drawTbl();return}
   if(phase==='end'){
     const keys=pool(),got=keys.filter(x=>S.box[x]===3).length;
     el.innerHTML=`<div class="end">${cat('happy')}<div class="big">♥ ${R.fast} / ${ROUND}</div><p>${l.done}</p>${(R.gifts||[]).length?`<div class="row">${R.gifts.map(i=>`<div class="sticker">${stkSVG(i)}</div>`).join('')}</div>`:''}<p>${l.fastN(R.fast)}<br>${l.streak(S.streak||1)}<br>${l.learned}: ${got} ${l.of} ${keys.length} ${l.facts}</p><button class="next" id="again">${l.again}</button></div>`;
@@ -269,20 +353,23 @@ function draw(){
     el.innerHTML=`<div class="gift"><div class="conf">${Array.from({length:18},(_,j)=>`<i style="left:${(j*53)%100}%;animation-delay:${(j%6)*.12}s;background:${['#ff9cc0','#ffd84d','#8fd0ff','#6fd3ad','#b9a8ff'][j%5]}"></i>`).join('')}</div><h2>${R.gmsg}</h2><div class="sticker big">${stkSVG(i)}</div><p>${n>1?l.dup(nm,n):l.newOne(nm)}</p><button class="next" id="nx">${l.cont} →</button></div>`;
     $('nx').onclick=next;$('nx').focus();drawTbl();return}
   const left=5-((R.n-1)%5);
-  const top=`<div class="top"><span>${l.soon(left)}</span><div class="prog"><i style="width:${((R.n-1)%5)/5*100}%"></i></div><span class="stars"><b>♥</b> ${S.stars}</span></div>`;
-  let body=cat(phase==='fast'||phase==='slow'?'happy':phase==='bad'?'sad':'')+`<div class="q">${exprHTML()}</div>`;
-  if(phase==='ask'){
-    const keys=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
-    body+=`<div class="fb"></div><div class="pad">${keys.map(x=>`<button data-k="${x}" class="${x==='OK'?'go':x==='⌫'?'del':''}" aria-label="${x==='⌫'?'delete':x}">${x}</button>`).join('')}</div>`;
+  const top=`<div class="top"><span>${l.soon(left)}</span><div class="prog"><i style="width:${((R.n-1)%5)/5*100}%"></i></div><span class="stars"><b>♥</b> ${bal()}</span></div>`;
+  let body=cat(phase==='fast'||phase==='slow'||phase==='fixed'?'happy':phase==='bad'?'sad':'')+`<div class="q">${exprHTML()}</div>`;
+  const keys=['1','2','3','4','5','6','7','8','9','⌫','0','OK'],pad=`<div class="pad">${keys.map(x=>`<button data-k="${x}" class="${x==='OK'?'go':x==='⌫'?'del':''}" aria-label="${x==='⌫'?'delete':x}">${x}</button>`).join('')}</div>`;
+  if(phase==='bad'){body+=`<div class="fb bad">${R.msg||''} ${cur.ans}</div><div class="hint">${hint(cur)}</div><p class="rt">${l.retype}</p>`+pad}
+  else if(phase==='ask'){
+    const keys0=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
+    body+=`<div class="fb"></div>`+pad;
   }else{
     const r=phase;
+    if(R.mast)body+=`<div class="fb gold">★ ${R.mast} ★</div>`;
     if(r==='fast')body+=`<div class="fb ok">${R.msg||''} +1 ♥</div>`;
     else if(r==='slow')body+=`<div class="fb ok">${R.msg||''}</div>`;
-    else{body+=`<div class="fb bad">${R.msg||''} ${cur.ans}</div><div class="hint">${hint(cur)}</div>`;if(cur.kind==='m'&&cur.a*cur.b<=48)body+=dots(Math.min(cur.a,cur.b),Math.max(cur.a,cur.b))}
+    else body+=`<div class="fb ok">${R.msg||''}</div>`;
     body+=`<button class="next" id="nx">${l.next} →</button>`;
   }
   el.innerHTML=top+body;
-  clearTimeout(helpT);if(phase==='ask')helpT=setTimeout(()=>{const f=el.querySelector('.fb');if(f&&phase==='ask'&&!f.innerHTML){f.innerHTML=`<button class="help" id="hb">${l.help}</button>`;$('hb').onclick=()=>{R.helped=true;const h=hint(cur),a=String(cur.ans),i=h.lastIndexOf(a),t=k(cur.a,cur.b)==='7x8'&&cur.kind==='m'||i<0?h:h.slice(0,i)+'?'+h.slice(i+a.length);f.innerHTML=`<div class="hint">${l.tip} ${t}</div>`}}},8000);
+  clearTimeout(helpT);if(phase==='ask')helpT=setTimeout(()=>{const f=el.querySelector('.fb');if(f&&phase==='ask'&&!f.innerHTML){f.innerHTML=`<button class="help" id="hb">${l.help.replace('{n}',esc(S.name||''))}</button>`;$('hb').onclick=()=>{R.helped=true;const h=hint(cur),a=String(cur.ans),i=h.lastIndexOf(a),t=k(cur.a,cur.b)==='7x8'&&cur.kind==='m'||i<0?h:h.slice(0,i)+'?'+h.slice(i+a.length);f.innerHTML=`<div class="hint">${l.tip} ${t}</div>`}}},8000);
   el.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
   if($('nx')){$('nx').onclick=next;$('nx').focus()}
   drawTbl();
@@ -294,13 +381,18 @@ function drawTbl(){
   const l=L(),c=['var(--cell)','var(--b1)','var(--b2)','var(--grn)'];
   $('legend').innerHTML=l.lg.map((s,i)=>`<span><i style="background:${c[i]}"></i>${s}</span>`).join('');
 }
+let busy=false;
+function submit(){if(busy)return;if(phase==='ask')check();else if(phase==='bad')retype()}
 function key(x){
-  if(phase!=='ask'){if(x==='OK')next();return}
+  if(busy)return;
+  if(phase!=='ask'&&phase!=='bad'){if(x==='OK')next();return}
   if(x==='⌫')input=input.slice(0,-1);
-  else if(x==='OK'){if(input)check();return}
+  else if(x==='OK'){if(input)submit();return}
   else if(input.length<3)input+=x;
   const a=document.querySelector('.ans');if(a){a.textContent=input||'?';a.classList.toggle('empty',!input)}
+  if(x!=='⌫'&&input.length===String(cur.ans).length){busy=true;setTimeout(()=>{busy=false;submit()},220)}
 }
+function retype(){if(Number(input)===cur.ans){phase='fixed';R.mast='';R.msg=say(L().fixed,'x');snd('ok');save();draw()}else{input='';const a=document.querySelector('.ans');if(a){a.textContent='?';a.classList.add('empty','shake');setTimeout(()=>a.classList.remove('shake'),400)}}}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function bump(){const t=today();if(S.day===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak=S.day===ys?(S.streak||0)+1:1;S.day=t}
 function logA(ok,ms,m){S.log=S.log||{};S.err=S.err||{};const t=today(),d=S.log[t]=S.log[t]||{n:0,ok:0,fast:0,ms:0,c:0,learned:0};
@@ -310,34 +402,35 @@ function check(){
   bump();
   const ok=Number(input)===cur.ans,ms=Date.now()-t0,m=cur.kind==='m';
   R.run=ok?(R.run||0)+1:0;const l=L();R.msg=ok&&ms<=FAST?say(l.fast,'f'):ok?say(l.ok,'o'):say(l.wrong,'w');if(ok&&R.run>=3&&R.run%2===1)R.msg+=' '+l.combo(R.run);
-  if(ok&&ms<=FAST){phase='fast';R.fast++;S.stars++;if(m)S.box[cur.key]=Math.min(3,S.box[cur.key]+1)}
+  R.mast='';
+  if(ok&&ms<=FAST){phase='fast';R.fast++;S.stars++;if(m){const pv=S.box[cur.key];S.box[cur.key]=Math.min(3,pv+1);if(pv===2)R.mast=l.master(Math.min(cur.a,cur.b),Math.max(cur.a,cur.b))}}
   else if(ok){phase='slow';if(m&&S.box[cur.key]===0)S.box[cur.key]=1}
   else{phase='bad';try{navigator.vibrate&&navigator.vibrate(120)}catch(e){};if(m)S.box[cur.key]=0;R.retry.push({q:{...cur},at:R.n+3})}
-  logA(ok,ms,m);save();draw();
+  logA(ok,ms,m);if(phase==='bad')input='';snd(R.mast?'master':phase==='bad'?'bad':phase==='fast'?'fast':'ok');save();draw();
 }
-function next(){if(phase!=='gift'&&R.n%5===0){R.gifts=R.gifts||[];R.gift=giveSticker();R.gifts.push(R.gift);R.gmsg=say(L().gift,'g');phase='gift';save();draw();return}if(R.n>=ROUND){phase='end';save();draw()}else ask()}
+function next(){if(phase!=='gift'&&R.n%5===0){R.gifts=R.gifts||[];R.gift=giveSticker();R.gifts.push(R.gift);R.gmsg=say(L().gift,'g');phase='gift';snd('gift');save();draw();return}if(R.n>=ROUND){phase='end';save();draw()}else ask()}
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){if(phase==='ask'){e.preventDefault();key('OK')}}});
 function texts(){
   const l=L();document.documentElement.lang=S.lang;document.title=l.title;
-  $('t-title').textContent=l.title;$('t-map').textContent=l.map;$('t-mapsub').textContent=l.mapsub;$('t-time').textContent=l.time;$('t-easy').textContent=l.easy;$('reset').textContent=l.reset;$('v-play').textContent=S.lang==='fr'?'Jouer':'Играть';$('v-prog').textContent=l.P.title;
+  $('t-title').textContent=l.title;$('t-map').textContent=l.map;$('t-mapsub').textContent=l.mapsub;$('t-time').textContent=l.time;$('t-easy').textContent=l.easy;$('reset').textContent=l.reset;$('v-play').textContent=S.lang==='fr'?'Jouer':'Играть';$('v-prog').textContent=l.P.title;$('v-pet').textContent=l.friend;$('t-snd').textContent=l.snd;$('o-snd').checked=S.sound!==false;
   $('l-ru').setAttribute('aria-pressed',S.lang==='ru');$('l-fr').setAttribute('aria-pressed',S.lang==='fr');
   $('o-time').checked=S.time;$('o-easy').checked=S.easy;
 }
-const setLang=g=>{S.lang=g;save();texts();draw();if(view==='prog')drawProg()};
+const setLang=g=>{S.lang=g;save();texts();draw();if(view==='prog')drawProg();if(view==='pet')drawPet()};
 let view='play';
-function setView(v){view=v;$('game').hidden=v!=='play';$('prog').hidden=v!=='prog';$('v-play').setAttribute('aria-pressed',v==='play');$('v-prog').setAttribute('aria-pressed',v==='prog');if(v==='prog')drawProg()}
-$('v-play').onclick=()=>setView('play');$('v-prog').onclick=()=>setView('prog');
+function setView(v){view=v;$('game').hidden=v!=='play';$('prog').hidden=v!=='prog';$('pet').hidden=v!=='pet';for(const x of['play','pet','prog'])$('v-'+x).setAttribute('aria-pressed',v===x);if(v==='prog')drawProg();if(v==='pet')drawPet();if(v==='play')draw()}
+$('v-play').onclick=()=>setView('play');$('v-pet').onclick=()=>setView('pet');$('v-prog').onclick=()=>setView('prog');
 const fmtD=t=>{const[y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(S.lang==='fr'?'fr-BE':'ru-RU',{day:'numeric',month:'short'})};
 function stat(d){return{acc:d.n?Math.round(d.ok/d.n*100):0,sec:d.c?(d.ms/d.c/1000):null,learned:d.learned,n:d.n}}
 function drawProg(){
   const l=L(),P=l.P,log=S.log||{},days=Object.keys(log).sort(),el=$('prog');
   const st=S.stk||{},got=STK.filter((_,i)=>st[i]).length;
   const alb=`<h2>${l.album}</h2><p class="sub">${l.albumSub(got,STK.length)}</p><div class="album">${STK.map((x,i)=>st[i]?`<div class="sticker" title="${x[S.lang==='fr'?0:1]}">${stkSVG(i)}${st[i]>1?`<em>×${st[i]}</em>`:''}</div>`:`<div class="sticker none">?</div>`).join('')}</div>`;
-  if(!days.length){el.innerHTML=alb+`<h2>${P.title}</h2><p class="sub">${P.empty}</p>`;return}
+  if(!days.length){el.innerHTML=alb;return}
   const a=stat(log[days[0]]),b=stat(log[days[days.length-1]]),tot=pool().length;
   const sec=x=>x==null?'–':x.toFixed(1).replace('.',S.lang==='fr'?',':'.')+' '+P.s;
   const card=(lab,x,y,up)=>`<div><small>${lab}</small><b class="${up?'up':''}">${y}</b><br><span>${P.was} ${x}</span></div>`;
-  let h=alb+`<h2 style="margin-top:26px">${P.title}</h2><p class="sub">${P.sub(fmtD(days[0]),fmtD(days[days.length-1]))}</p><div class="cmp">`
+  let h=alb+`<details class="parents"><summary>${l.parents}</summary><h2 style="margin-top:14px">${P.title}</h2><p class="sub">${P.sub(fmtD(days[0]),fmtD(days[days.length-1]))}</p><div class="cmp">`
    +card(P.learned,a.learned+' / '+tot,b.learned+' / '+tot,b.learned>a.learned)
    +card(P.acc,a.acc+' %',b.acc+' %',b.acc>a.acc)
    +card(P.time,sec(a.sec),sec(b.sec),a.sec!=null&&b.sec!=null&&b.sec<a.sec)
@@ -346,12 +439,13 @@ function drawProg(){
   if(hard.length)h+=`<h3>${P.hard}</h3><div class="hard">${hard.map(([x,n])=>`<span>${x.replace('x','×')}<em>${n}×</em></span>`).join('')}</div>`;
   h+=`<h3>${P.byday}</h3><div class="days"><span class="hd">${P.day}</span><span class="hd">${P.learned}</span><span class="hd n">${P.acc}</span><span class="hd n">${P.time}</span>`
    +days.slice(-30).reverse().map(t=>{const x=stat(log[t]);return `<span>${fmtD(t)}</span><div class="bar"><i style="width:${x.learned/tot*100}%"></i></div><span class="n">${x.learned} · ${x.acc} %</span><span class="n">${sec(x.sec)}</span>`}).join('')+'</div>';
-  h+=`<button class="copy" id="cp">${P.copy}</button>`;
+  h+=`<button class="copy" id="cp">${P.copy}</button></details>`;
   el.innerHTML=h;
   $('cp').onclick=async()=>{const txt=days.map(t=>{const x=stat(log[t]);return `${t}: ${P.learned} ${x.learned}/${tot}, ${P.acc} ${x.acc}%, ${P.time} ${sec(x.sec)}, ${x.n} ${P.q}`}).join('\n');
     try{await navigator.clipboard.writeText(txt);$('cp').textContent=P.copied}catch(e){$('cp').textContent=P.nocopy}};
 }
 $('l-ru').onclick=()=>setLang('ru');$('l-fr').onclick=()=>setLang('fr');
+$('o-snd').onchange=e=>{S.sound=e.target.checked;save();snd('ok')};
 $('o-time').onchange=e=>{S.time=e.target.checked;save()};
 $('o-easy').onchange=e=>{S.easy=e.target.checked;save();drawTbl()};
 $('reset').onclick=()=>{const l=L();$('confirm').innerHTML=`<div class="confirm">${l.sure}<br><button id="cy" style="background:var(--red);color:#fff">${l.yes}</button><button id="cn">${l.no}</button></div>`;

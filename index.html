@@ -366,7 +366,6 @@ function draw(){
   const keys=['1','2','3','4','5','6','7','8','9','⌫','0','OK'],pad=`<div class="pad">${keys.map(x=>`<button data-k="${x}" class="${x==='OK'?'go':x==='⌫'?'del':''}" aria-label="${x==='⌫'?'delete':x}">${x}</button>`).join('')}</div>`;
   if(phase==='bad'){body+=`<div class="fb bad">${R.msg||''} ${cur.ans}</div><div class="hint">${hint(cur)}</div><p class="rt">${l.retype}</p>`+pad}
   else if(phase==='ask'){
-    const keys0=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
     body+=`<div class="fb"></div>`+pad;
   }else{
     const r=phase;

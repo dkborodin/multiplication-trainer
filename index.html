@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр таблицы умножения</title>
+<meta name="claude:search" content="A multiplication table trainer for children with a progress page that compares the first day with today. The player answers one large question at a time on a number pad, gets a strategy hint and a dot picture after a mistake, and watches a coloured 2 to 9 times table fill in as facts are learned. Works like spaced-repetition flashcards, with optional hours-to-minutes questions and a Russian or French interface.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE children, playful but calm enough to concentrate
+   IDEA a sticker chart: every learned fact colours its square of the times table
+   PICTURE the big question card with number pad, beside the 8x8 table that fills in
+   COLOUR deep blue field, white card, sun yellow, tomato for mistakes, green for learned
+   TYPE Fredoka for numbers and titles, Nunito for text
+   LAYOUT laptop: card left, table right; phone: title, card, pad, table below */
+:root{color-scheme:light dark;--bg:light-dark(#2448c9,#0d1846);--card:light-dark(#ffffff,#1a2660);--ink:light-dark(#14204d,#eef1ff);--soft:light-dark(#5b6696,#aab3e0);--sun:#ffd23f;--red:#ff5a3c;--grn:#22b26b;--b1:#ffe9a3;--b2:#a6e3c3;--cell:light-dark(#eef1fb,#25327a);--line:light-dark(#dfe4f5,#2f3d8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin-bottom:18px}
+h1{font:700 clamp(26px,4vw,38px)/1.05 Fredoka,sans-serif;margin:0;letter-spacing:-.01em}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:700 15px Nunito,sans-serif;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#2448c9;border-color:#fff}
+.chip:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);font-weight:800}
+.prog{flex:1;height:12px;background:var(--cell);border-radius:99px;overflow:hidden;margin:0 6px}
+.prog i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.stars{white-space:nowrap;color:var(--ink)}
+.stars b{color:#e0a800}
+.q{text-align:center;margin:18px 0 6px}
+.q .expr{font:700 clamp(54px,11vw,92px)/1 Fredoka,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.q .small{font:600 clamp(34px,6vw,52px)/1.1 Fredoka,sans-serif}
+.ans{display:inline-block;min-width:2.2ch;border-bottom:6px solid var(--sun);color:var(--ink)}
+.ans.empty{color:var(--soft)}
+.fb{min-height:64px;text-align:center;font-weight:800;font-size:19px;padding:6px 4px}
+.fb.ok{color:var(--grn)}.fb.bad{color:var(--red)}
+.hint{background:var(--cell);border-radius:16px;padding:12px 14px;margin:4px 0 10px;font-weight:700;text-align:left}
+.dots{display:grid;gap:4px;justify-content:center;margin:10px auto 2px}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--red)}
+.dots span.f{background:#ffa58f}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:380px;margin:6px auto 0}
+.pad button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:700 28px Fredoka,sans-serif;min-height:60px;border:0;border-radius:16px;background:var(--cell);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.pad .go{background:var(--sun);color:#14204d}
+.pad .del{font-size:22px}
+.next{touch-action:manipulation;display:block;margin:4px auto 0;font:700 22px Fredoka,sans-serif;border:0;border-radius:16px;background:var(--sun);color:#14204d;min-height:56px;padding:0 34px;cursor:pointer}
+h2{font:700 22px/1.1 Fredoka,sans-serif;margin:0 0 4px}
+.sub{color:var(--soft);margin:0 0 14px;font-size:15px}
+.tbl{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.tbl div{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font:600 clamp(12px,1.6vw,16px) Fredoka,sans-serif;background:var(--cell);color:var(--soft)}
+.tbl .h{background:transparent;color:var(--ink);font-weight:700;font-size:clamp(14px,1.9vw,19px)}
+.tbl .b1{background:var(--b1);color:#7a5a00}
+.tbl .b2{background:var(--b2);color:#0d5a34}
+.tbl .b3{background:var(--grn);color:#fff}
+.tbl .now{outline:3px solid var(--red);outline-offset:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;font-size:14px;color:var(--soft);font-weight:700}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;background:var(--cell)}
+.opts{margin-top:16px;display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:15px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:#2448c9}
+.link{background:none;border:0;color:var(--soft);font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0;align-self:flex-start;min-height:36px}
+.end{text-align:center}
+.end .big{font:700 clamp(44px,9vw,72px)/1 Fredoka,sans-serif;margin:14px 0 6px}
+.end p{font-weight:700;font-size:18px;margin:6px 0 16px}
+.confirm{background:var(--cell);border-radius:12px;padding:10px 12px;font-size:14px}
+.confirm button{font:700 14px Nunito,sans-serif;border:0;border-radius:10px;padding:8px 12px;margin:6px 6px 0 0;min-height:40px;cursor:pointer}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:14px 0 22px}
+.cmp div{background:var(--cell);border-radius:16px;padding:12px 14px}
+.cmp small{display:block;color:var(--soft);font-weight:800;font-size:14px}
+.cmp b{font:700 clamp(26px,5vw,34px)/1.1 Fredoka,sans-serif;white-space:nowrap}
+.cmp span{color:var(--soft);font-weight:700;font-size:14px;white-space:nowrap}
+.cmp .up{color:var(--grn)}
+.days{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;font-weight:700;font-size:15px}
+.days .hd{color:var(--soft);font-size:13px}
+.days .bar{height:22px;background:var(--cell);border-radius:8px;overflow:hidden}
+.days .bar i{display:block;height:100%;background:var(--grn);border-radius:8px}
+.days .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hard{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.hard span{background:var(--cell);border-radius:12px;padding:6px 12px;font:600 20px Fredoka,sans-serif}
+.hard em{font:700 13px Nunito,sans-serif;color:var(--red);font-style:normal;margin-left:6px}
+h3{font:700 18px Fredoka,sans-serif;margin:18px 0 8px}
+.copy{font:700 15px Nunito,sans-serif;border:0;border-radius:12px;background:var(--sun);color:#14204d;min-height:44px;padding:0 18px;cursor:pointer;margin-top:18px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wrap{padding:10px 12px 28px}header{margin-bottom:10px}h1{font-size:22px}.chip{min-height:40px;padding:6px 12px;font-size:14px}#play{min-height:calc(100svh - 80px);display:flex;flex-direction:column;padding:14px}.q{margin:auto 0 0}.pad{margin-top:auto;max-width:none;gap:8px}.pad button{min-height:clamp(58px,9svh,76px);font-size:30px}.fb{min-height:52px;font-size:18px}.next{width:100%;margin-top:auto}.dots span{width:11px;height:11px}.panel{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 id="t-title">Tables de multiplication</h1>
+  <div class="tools">
+    <button class="chip" id="v-play" aria-pressed="true">Jouer</button>
+    <button class="chip" id="v-prog" aria-pressed="false">Progrès</button>
+    <button class="chip" id="l-ru" aria-pressed="false">RU</button>
+    <button class="chip" id="l-fr" aria-pressed="true">FR</button>
+  </div>
+</header>
+<section class="panel" id="prog" hidden></section>
+<div class="grid" id="game">
+  <section class="panel" id="play" aria-live="polite"></section>
+  <section class="panel">
+    <h2 id="t-map">Ma table</h2>
+    <p class="sub" id="t-mapsub">Chaque calcul appris devient vert.</p>
+    <div class="tbl" id="tbl"></div>
+    <div class="legend" id="legend"></div>
+    <div class="opts">
+      <label><input type="checkbox" id="o-time"><span id="t-time">Ajouter des questions d’heures (heures → minutes)</span></label>
+      <label><input type="checkbox" id="o-easy"><span id="t-easy">Sans ×2 et ×5 (je les connais)</span></label>
+      <button class="link" id="reset"></button>
+      <div id="confirm"></div>
+    </div>
+  </section>
+</div>
+</div>
+<script>
+{
+const T={
+ru:{title:'Таблица умножения',map:'Моя таблица',mapsub:'Каждый выученный пример закрашивается зелёным.',time:'Добавлять задачи на время (часы → минуты)',easy:'Без ×2 и ×5 (их уже знаю)',reset:'Начать сначала',
+ sure:'Стереть весь прогресс?',yes:'Да, стереть',no:'Нет',lg:['новый','учу','почти','знаю!'],
+ fast:['Супер!','Молния!','Точно!','Отлично!'],slow:'Верно! В следующий раз чуть быстрее.',wrong:'Почти. Правильно:',next:'Дальше',
+ h:'ч',m:'мин',q:'вопрос',of:'из',done:'Раунд пройден!',again:'Ещё раунд',learned:'Выучено',facts:'примеров',
+ fastN:n=>`Быстрых ответов: ${n}`,streak:n=>`Дней подряд: ${n}`,
+ h9:(n)=>`${n}×9 = ${n}×10 − ${n} = ${n*10} − ${n} = ${n*9}`,
+ h5:(n)=>`${n}×5 — половина от ${n}×10 = ${n*10}, значит ${n*5}`,
+ h2:(n)=>`${n}×2 — это ${n} + ${n} = ${n*2}`,
+ h4:(n)=>`${n}×4: удвой ${n} два раза: ${n*2}, ${n*4}`,
+ h8:(n)=>`${n}×8: удвой ${n} три раза: ${n*2}, ${n*4}, ${n*8}`,
+ h6:(n)=>`${n}×6 = ${n}×5 + ${n} = ${n*5} + ${n} = ${n*6}`,
+ h7:(n)=>`${n}×7 = ${n}×5 + ${n}×2 = ${n*5} + ${n*2} = ${n*7}`,
+ h3:(n)=>`${n}×3 = ${n}×2 + ${n} = ${n*2} + ${n} = ${n*3}`,
+ h56:'Запомни: 5, 6, 7, 8 → 56 = 7×8',
+ hT:(h,m)=>`1 ч = 60 мин. ${h} ч = ${h}×60 = ${h*60} мин` + (m?`, плюс ${m} = ${h*60+m}`:''),
+ dotsCap:(a,b)=>`${a} ряда по ${b} точек`,
+ P:{title:'Прогресс',empty:'Пока пусто. Сыграйте раунд, и здесь появится первый день.',sub:(x,y)=>`Первый день (${x}) и последний (${y})`,was:'было',learned:'Выучено',acc:'Верно',time:'Время ответа',streak:'Дней подряд',hard:'Чаще всего ошибается',byday:'По дням',day:'День',s:'с',copy:'Скопировать отчёт',copied:'Скопировано',nocopy:'Не удалось скопировать',q:'вопросов'}},
+fr:{title:'Tables de multiplication',map:'Ma table',mapsub:'Chaque calcul appris devient vert.',time:'Ajouter des questions d’heures (heures → minutes)',easy:'Sans ×2 et ×5 (je les connais)',reset:'Tout recommencer',
+ sure:'Effacer toute la progression ?',yes:'Oui, effacer',no:'Non',lg:['nouveau','j’apprends','presque','je sais !'],
+ fast:['Super !','Éclair !','Bravo !','Parfait !'],slow:'Juste ! La prochaine fois, un peu plus vite.',wrong:'Presque. La réponse :',next:'Suivant',
+ h:'h',m:'min',q:'question',of:'sur',done:'Manche terminée !',again:'Encore une manche',learned:'Appris',facts:'calculs',
+ fastN:n=>`Réponses rapides : ${n}`,streak:n=>`Jours d’affilée : ${n}`,
+ h9:(n)=>`${n}×9 = ${n}×10 − ${n} = ${n*10} − ${n} = ${n*9}`,
+ h5:(n)=>`${n}×5, c’est la moitié de ${n}×10 = ${n*10}, donc ${n*5}`,
+ h2:(n)=>`${n}×2, c’est ${n} + ${n} = ${n*2}`,
+ h4:(n)=>`${n}×4 : double ${n} deux fois : ${n*2}, ${n*4}`,
+ h8:(n)=>`${n}×8 : double ${n} trois fois : ${n*2}, ${n*4}, ${n*8}`,
+ h6:(n)=>`${n}×6 = ${n}×5 + ${n} = ${n*5} + ${n} = ${n*6}`,
+ h7:(n)=>`${n}×7 = ${n}×5 + ${n}×2 = ${n*5} + ${n*2} = ${n*7}`,
+ h3:(n)=>`${n}×3 = ${n}×2 + ${n} = ${n*2} + ${n} = ${n*3}`,
+ h56:'Retiens : 5, 6, 7, 8 → 56 = 7×8',
+ hT:(h,m)=>`1 h = 60 min. ${h} h = ${h}×60 = ${h*60} min` + (m?`, plus ${m} = ${h*60+m}`:''),
+ dotsCap:(a,b)=>`${a} rangées de ${b} points`,
+ P:{title:'Progrès',empty:'Rien encore. Joue une manche et le premier jour apparaîtra ici.',sub:(x,y)=>`Premier jour (${x}) et dernier (${y})`,was:'avant',learned:'Appris',acc:'Juste',time:'Temps de réponse',streak:'Jours d’affilée',hard:'Erreurs les plus fréquentes',byday:'Par jour',day:'Jour',s:'s',copy:'Copier le rapport',copied:'Copié',nocopy:'Copie impossible',q:'questions'}}
+};
+const KEY='mt-trainer-v1',ROUND=15,FAST=5000,N=[2,3,4,5,6,7,8,9];
+const k=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
+const blank=()=>{const box={};for(const a of N)for(const b of N)if(a<=b)box[k(a,b)]=(a===2||b===2||a===5||b===5)?1:0;return{box,lang:'fr',time:true,easy:false,stars:0,day:'',streak:0}};
+let S;
+const load=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||d||blank();const b=blank();for(const x in b.box)if(!(x in s.box))s.box[x]=b.box[x];return s};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let R,cur,input='',t0=0,phase='ask',last='';
+const $=id=>document.getElementById(id);
+const L=()=>T[S.lang];
+const pool=()=>Object.keys(S.box).filter(x=>{if(!S.easy)return true;const[a,b]=x.split('x').map(Number);return!(a===2||a===5||b===2||b===5)});
+const W=[6,3,1.5,.4];
+function pick(){
+  if(R.retry.length&&R.retry[0].at<=R.n){return R.retry.shift().q}
+  if(S.time&&Math.random()<.2){const h=1+Math.floor(Math.random()*4),ms=[0,0,15,30,45,10,20,40,50],m=ms[Math.floor(Math.random()*ms.length)];return{kind:'t',h,m,ans:h*60+m,key:'t'+h+'-'+m}}
+  const p=pool().filter(x=>x!==last);let tot=0;for(const x of p)tot+=W[S.box[x]];let r=Math.random()*tot,sel=p[0];
+  for(const x of p){r-=W[S.box[x]];if(r<=0){sel=x;break}}
+  let[a,b]=sel.split('x').map(Number);if(Math.random()<.5)[a,b]=[b,a];
+  return{kind:'m',a,b,ans:a*b,key:sel}
+}
+function hint(q){
+  const l=L();if(q.kind==='t')return l.hT(q.h,q.m);
+  const{a,b}=q;if(k(a,b)==='7x8')return l.h56;
+  for(const f of[9,5,2,4,8,6,7,3]){if(a===f)return l['h'+f](b);if(b===f)return l['h'+f](a)}
+  return l.h3(a);
+}
+function newRound(){R={n:0,fast:0,retry:[]};ask()}
+function ask(){R.n++;cur=pick();last=cur.key;input='';phase='ask';t0=Date.now();draw()}
+function exprHTML(){
+  const a=`<span class="ans${input?'':' empty'}">${input||'?'}</span>`,l=L();
+  if(cur.kind==='t')return `<div class="small">${cur.h} ${l.h}${cur.m?' '+cur.m+' '+l.m:''} =</div><div class="expr">${a} <span class="small">${l.m}</span></div>`;
+  return `<div class="expr">${cur.a} × ${cur.b} = ${a}</div>`;
+}
+function dots(a,b){let s='';for(let r=0;r<a;r++)for(let c=0;c<b;c++)s+=`<span class="${c>=5?'f':''}"></span>`;return `<div class="dots" style="grid-template-columns:repeat(${b},14px)" aria-label="${L().dotsCap(a,b)}">${s}</div>`}
+function draw(){
+  const l=L(),el=$('play');
+  if(phase==='end'){
+    const keys=pool(),got=keys.filter(x=>S.box[x]===3).length;
+    el.innerHTML=`<div class="end"><div class="big">★ ${R.fast} / ${ROUND}</div><p>${l.done}</p><p>${l.fastN(R.fast)}<br>${l.streak(S.streak||1)}<br>${l.learned}: ${got} ${l.of} ${keys.length} ${l.facts}</p><button class="next" id="again">${l.again}</button></div>`;
+    $('again').onclick=newRound;$('again').focus();drawTbl();return;
+  }
+  const top=`<div class="top"><span>${l.q} ${Math.min(R.n,ROUND)} ${l.of} ${ROUND}</span><div class="prog"><i style="width:${(R.n-1)/ROUND*100}%"></i></div><span class="stars"><b>★</b> ${S.stars}</span></div>`;
+  let body=`<div class="q">${exprHTML()}</div>`;
+  if(phase==='ask'){
+    const keys=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
+    body+=`<div class="fb"></div><div class="pad">${keys.map(x=>`<button data-k="${x}" class="${x==='OK'?'go':x==='⌫'?'del':''}" aria-label="${x==='⌫'?'delete':x}">${x}</button>`).join('')}</div>`;
+  }else{
+    const r=phase;
+    if(r==='fast')body+=`<div class="fb ok">${l.fast[Math.floor(Math.random()*l.fast.length)]} +1 ★</div>`;
+    else if(r==='slow')body+=`<div class="fb ok">${l.slow}</div>`;
+    else{body+=`<div class="fb bad">${l.wrong} ${cur.ans}</div><div class="hint">${hint(cur)}</div>`;if(cur.kind==='m'&&cur.a*cur.b<=48)body+=dots(Math.min(cur.a,cur.b),Math.max(cur.a,cur.b))}
+    body+=`<button class="next" id="nx">${l.next} →</button>`;
+  }
+  el.innerHTML=top+body;
+  el.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
+  if($('nx')){$('nx').onclick=next;$('nx').focus()}
+  drawTbl();
+}
+function drawTbl(){
+  let h='<div class="h">×</div>'+N.map(n=>`<div class="h">${n}</div>`).join('');
+  for(const a of N){h+=`<div class="h">${a}</div>`;for(const b of N){const x=k(a,b),bx=S.box[x],now=cur&&cur.kind==='m'&&phase==='ask'&&cur.key===x;h+=`<div class="${bx?'b'+bx:''}${now?' now':''}">${bx===3||!(x in S.box)?a*b:''}</div>`}}
+  $('tbl').innerHTML=h;
+  const l=L(),c=['var(--cell)','var(--b1)','var(--b2)','var(--grn)'];
+  $('legend').innerHTML=l.lg.map((s,i)=>`<span><i style="background:${c[i]}"></i>${s}</span>`).join('');
+}
+function key(x){
+  if(phase!=='ask'){if(x==='OK')next();return}
+  if(x==='⌫')input=input.slice(0,-1);
+  else if(x==='OK'){if(input)check();return}
+  else if(input.length<3)input+=x;
+  const a=document.querySelector('.ans');if(a){a.textContent=input||'?';a.classList.toggle('empty',!input)}
+}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function bump(){const t=today();if(S.day===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak=S.day===ys?(S.streak||0)+1:1;S.day=t}
+function logA(ok,ms,m){S.log=S.log||{};S.err=S.err||{};const t=today(),d=S.log[t]=S.log[t]||{n:0,ok:0,fast:0,ms:0,c:0,learned:0};
+  d.n++;if(ok)d.ok++;if(ok&&ms<=FAST)d.fast++;if(ok&&m){d.ms+=Math.min(ms,30000);d.c++}if(!ok&&m)S.err[cur.key]=(S.err[cur.key]||0)+1;
+  d.learned=Object.values(S.box).filter(v=>v===3).length}
+function check(){
+  bump();
+  const ok=Number(input)===cur.ans,ms=Date.now()-t0,m=cur.kind==='m';
+  if(ok&&ms<=FAST){phase='fast';R.fast++;S.stars++;if(m)S.box[cur.key]=Math.min(3,S.box[cur.key]+1)}
+  else if(ok){phase='slow';if(m&&S.box[cur.key]===0)S.box[cur.key]=1}
+  else{phase='bad';try{navigator.vibrate&&navigator.vibrate(120)}catch(e){};if(m)S.box[cur.key]=0;R.retry.push({q:{...cur},at:R.n+3})}
+  logA(ok,ms,m);save();draw();
+}
+function next(){if(R.n>=ROUND){phase='end';draw()}else ask()}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){if(phase==='ask'){e.preventDefault();key('OK')}}});
+function texts(){
+  const l=L();document.documentElement.lang=S.lang;document.title=l.title;
+  $('t-title').textContent=l.title;$('t-map').textContent=l.map;$('t-mapsub').textContent=l.mapsub;$('t-time').textContent=l.time;$('t-easy').textContent=l.easy;$('reset').textContent=l.reset;$('v-play').textContent=S.lang==='fr'?'Jouer':'Играть';$('v-prog').textContent=l.P.title;
+  $('l-ru').setAttribute('aria-pressed',S.lang==='ru');$('l-fr').setAttribute('aria-pressed',S.lang==='fr');
+  $('o-time').checked=S.time;$('o-easy').checked=S.easy;
+}
+const setLang=g=>{S.lang=g;save();texts();draw();if(view==='prog')drawProg()};
+let view='play';
+function setView(v){view=v;$('game').hidden=v!=='play';$('prog').hidden=v!=='prog';$('v-play').setAttribute('aria-pressed',v==='play');$('v-prog').setAttribute('aria-pressed',v==='prog');if(v==='prog')drawProg()}
+$('v-play').onclick=()=>setView('play');$('v-prog').onclick=()=>setView('prog');
+const fmtD=t=>{const[y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(S.lang==='fr'?'fr-BE':'ru-RU',{day:'numeric',month:'short'})};
+function stat(d){return{acc:d.n?Math.round(d.ok/d.n*100):0,sec:d.c?(d.ms/d.c/1000):null,learned:d.learned,n:d.n}}
+function drawProg(){
+  const l=L(),P=l.P,log=S.log||{},days=Object.keys(log).sort(),el=$('prog');
+  if(!days.length){el.innerHTML=`<h2>${P.title}</h2><p class="sub">${P.empty}</p>`;return}
+  const a=stat(log[days[0]]),b=stat(log[days[days.length-1]]),tot=pool().length;
+  const sec=x=>x==null?'–':x.toFixed(1).replace('.',S.lang==='fr'?',':'.')+' '+P.s;
+  const card=(lab,x,y,up)=>`<div><small>${lab}</small><b class="${up?'up':''}">${y}</b><br><span>${P.was} ${x}</span></div>`;
+  let h=`<h2>${P.title}</h2><p class="sub">${P.sub(fmtD(days[0]),fmtD(days[days.length-1]))}</p><div class="cmp">`
+   +card(P.learned,a.learned+' / '+tot,b.learned+' / '+tot,b.learned>a.learned)
+   +card(P.acc,a.acc+' %',b.acc+' %',b.acc>a.acc)
+   +card(P.time,sec(a.sec),sec(b.sec),a.sec!=null&&b.sec!=null&&b.sec<a.sec)
+   +card(P.streak,'',String(S.streak||1),false).replace(/<br><span>[^<]*<\/span>/,'')+'</div>';
+  const hard=Object.entries(S.err||{}).filter(([x])=>x in S.box&&S.box[x]<3).sort((p,q)=>q[1]-p[1]).slice(0,6);
+  if(hard.length)h+=`<h3>${P.hard}</h3><div class="hard">${hard.map(([x,n])=>`<span>${x.replace('x','×')}<em>${n}×</em></span>`).join('')}</div>`;
+  h+=`<h3>${P.byday}</h3><div class="days"><span class="hd">${P.day}</span><span class="hd">${P.learned}</span><span class="hd n">${P.acc}</span><span class="hd n">${P.time}</span>`
+   +days.slice(-30).reverse().map(t=>{const x=stat(log[t]);return `<span>${fmtD(t)}</span><div class="bar"><i style="width:${x.learned/tot*100}%"></i></div><span class="n">${x.learned} · ${x.acc} %</span><span class="n">${sec(x.sec)}</span>`}).join('')+'</div>';
+  h+=`<button class="copy" id="cp">${P.copy}</button>`;
+  el.innerHTML=h;
+  $('cp').onclick=async()=>{const txt=days.map(t=>{const x=stat(log[t]);return `${t}: ${P.learned} ${x.learned}/${tot}, ${P.acc} ${x.acc}%, ${P.time} ${sec(x.sec)}, ${x.n} ${P.q}`}).join('\n');
+    try{await navigator.clipboard.writeText(txt);$('cp').textContent=P.copied}catch(e){$('cp').textContent=P.nocopy}};
+}
+$('l-ru').onclick=()=>setLang('ru');$('l-fr').onclick=()=>setLang('fr');
+$('o-time').onchange=e=>{S.time=e.target.checked;save()};
+$('o-easy').onchange=e=>{S.easy=e.target.checked;save();drawTbl()};
+$('reset').onclick=()=>{const l=L();$('confirm').innerHTML=`<div class="confirm">${l.sure}<br><button id="cy" style="background:var(--red);color:#fff">${l.yes}</button><button id="cn">${l.no}</button></div>`;
+  $('cy').onclick=()=>{const g=S.lang;S=blank();S.lang=g;save();$('confirm').innerHTML='';texts();newRound()};$('cn').onclick=()=>{$('confirm').innerHTML=''}};
+function start(d){S=load(d&&d.box?d:null);texts();newRound()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

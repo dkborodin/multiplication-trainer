@@ -41,10 +41,29 @@ h1{font:400 clamp(24px,4vw,36px)/1.15 'Mochiy Pop One',Fredoka,sans-serif;margin
 .ans.empty{color:var(--soft)}
 .cat{display:block;width:110px;height:74px;margin:8px auto 0}
 .cat .e2,.cat .e3,.cat .sp,.cat .tr{display:none}
-.cat.happy .e1,.cat.sad .e1{display:none}.cat.happy .e2,.cat.happy .sp{display:inline}.cat.sad .e3,.cat.sad .tr{display:inline}
+.cat.happy .e1,.cat.sad .e1{display:none}.cat.happy .e2,.cat.happy .sp{display:inline}.cat.sad .e3{display:inline}
 .cat.happy{animation:hop .5s ease}
 @keyframes hop{40%{transform:translateY(-10px)}}
 @media(prefers-reduced-motion:reduce){.cat.happy{animation:none}}
+.sticker{position:relative;width:64px;height:64px;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 3px #2f4a7833)}
+.sticker svg{width:100%;height:100%;display:block}
+.sticker em{position:absolute;right:-4px;bottom:-4px;background:var(--ink);color:#fff;font:700 12px Nunito,sans-serif;font-style:normal;border-radius:99px;padding:1px 6px}
+.sticker.none{filter:none;background:var(--cell);border:2px dashed var(--line);border-radius:50%;display:grid;place-items:center;color:var(--soft);font:700 22px Fredoka,sans-serif}
+.sticker.big{width:min(220px,60vw);height:min(220px,60vw);margin:10px auto;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}100%{transform:none}}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:14px;justify-items:center;margin-bottom:8px}
+.row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:8px 0 14px}
+.gift{position:relative;text-align:center;overflow:hidden;padding:6px 0;margin:auto 0}
+.gift h2,.gift p,.gift .next,.gift .sticker{position:relative;z-index:1}
+.gift h2{text-wrap:balance}
+.gift h2{font-size:clamp(26px,6vw,34px);margin:6px 0 0}
+.gift p{font-weight:800;font-size:19px;margin:4px 0 16px}
+.conf{position:absolute;inset:0;pointer-events:none}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sticker.big,.conf i{animation:none}.conf{display:none}}
+.help{font:700 17px Nunito,sans-serif;border:2px dashed var(--sun);background:var(--cell);color:var(--ink);border-radius:14px;min-height:44px;padding:6px 16px;cursor:pointer;animation:pop .5s ease}
+.fb .hint{margin:0;text-align:center}
 .fb{min-height:64px;text-align:center;font-weight:800;font-size:19px;padding:6px 4px}
 .fb.ok{color:var(--grn)}.fb.bad{color:var(--red)}
 .hint{background:var(--cell);border-radius:16px;padding:12px 14px;margin:4px 0 10px;font-weight:700;text-align:left}
@@ -131,7 +150,7 @@ h3{font:700 18px Fredoka,sans-serif;margin:18px 0 8px}
 const T={
 ru:{title:'Таблица умножения',map:'Моя таблица',mapsub:'Каждый выученный пример закрашивается зелёным.',time:'Добавлять задачи на время (часы → минуты)',easy:'Без ×2 и ×5 (их уже знаю)',reset:'Начать сначала',
  sure:'Стереть весь прогресс?',yes:'Да, стереть',no:'Нет',lg:['новый','учу','почти','знаю!'],
- fast:['Супер!','Молния!','Точно!','Отлично!'],slow:'Верно! В следующий раз чуть быстрее.',wrong:'Почти. Правильно:',next:'Дальше',
+ fast:['Супер!','Молния!','Вот это скорость!','Ух ты, как быстро!','Зайка в восторге!','Ты звёздочка!','Огонь!','Мозг работает!','Чемпионка!','Как ракета!','Wow!','Блестяще!'],ok:['Верно!','Правильно!','Да!','Умница!','Точно!','Так держать!','Отлично!','Ура!','Получилось!','Классно!'],wrong:['Почти! Правильно:','Ничего страшного! Ответ:','Ой! Это:','Бывает! Правильно:','Зайка подсказывает:'],combo:n=>`${n} подряд!`,help:'Зайка поможет?',tip:'Подсказка:',gift:['Сюрприз!','Новая наклейка!','Смотри, что нашлось!','Какая милота!','Подарочек!','Ура, наклейка!'],dup:(x,n)=>`Ещё одна: ${x}! Теперь их ${n}`,newOne:x=>`Это ${x}`,cont:'Продолжить',soon:n=>`Сюрприз через ${n}`,album:'Мои наклейки',albumSub:(a,b)=>`Собрано ${a} из ${b}. Сюрприз каждые 5 вопросов.`,round:'Наклейки за раунд',next:'Дальше',
  h:'ч',m:'мин',q:'вопрос',of:'из',done:'Раунд пройден!',again:'Ещё раунд',learned:'Выучено',facts:'примеров',
  fastN:n=>`Быстрых ответов: ${n}`,streak:n=>`Дней подряд: ${n}`,
  h9:(n)=>`${n}×9 = ${n}×10 − ${n} = ${n*10} − ${n} = ${n*9}`,
@@ -147,30 +166,56 @@ ru:{title:'Таблица умножения',map:'Моя таблица',mapsub
  dotsCap:(a,b)=>`${a} ряда по ${b} точек`,
  P:{title:'Прогресс',empty:'Пока пусто. Сыграйте раунд, и здесь появится первый день.',sub:(x,y)=>`Первый день (${x}) и последний (${y})`,was:'было',learned:'Выучено',acc:'Верно',time:'Время ответа',streak:'Дней подряд',hard:'Чаще всего ошибается',byday:'По дням',day:'День',s:'с',copy:'Скопировать отчёт',copied:'Скопировано',nocopy:'Не удалось скопировать',q:'вопросов'}},
 fr:{title:'Tables de multiplication',map:'Ma table',mapsub:'Chaque calcul appris devient vert.',time:'Ajouter des questions d’heures (heures → minutes)',easy:'Sans ×2 et ×5 (je les connais)',reset:'Tout recommencer',
- sure:'Effacer toute la progression ?',yes:'Oui, effacer',no:'Non',lg:['nouveau','j’apprends','presque','je sais !'],
- fast:['Super !','Éclair !','Bravo !','Parfait !'],slow:'Juste ! La prochaine fois, un peu plus vite.',wrong:'Presque. La réponse :',next:'Suivant',
- h:'h',m:'min',q:'question',of:'sur',done:'Manche terminée !',again:'Encore une manche',learned:'Appris',facts:'calculs',
- fastN:n=>`Réponses rapides : ${n}`,streak:n=>`Jours d’affilée : ${n}`,
+ sure:'Effacer toute la progression ?',yes:'Oui, effacer',no:'Non',lg:['nouveau','j’apprends','presque','je sais !'],
+ fast:['Super !','Éclair !','Trop rapide !','Waouh !','Le lapin est ravi !','Tu brilles !','Fusée !','Génial !','Championne !','Incroyable !','Magique !','Top !'],ok:['Juste !','Bravo !','Oui !','Bien joué !','Exact !','Continue comme ça !','Chouette !','Youpi !','Réussi !','Trop bien !'],wrong:['Presque ! C’est','Pas grave ! C’est','Oups ! C’est','Ça arrive ! C’est','Le lapin t’aide :'],combo:n=>`${n} de suite !`,help:'Le lapin peut t’aider ?',tip:'Indice :',gift:['Surprise !','Nouvel autocollant !','Regarde ce que tu as trouvé !','Trop mignon !','Un petit cadeau !','Youpi, un autocollant !'],dup:(x,n)=>`Encore : ${x} ! Tu en as ${n}`,newOne:x=>`C’est : ${x}`,cont:'Continuer',soon:n=>`Surprise dans ${n}`,album:'Mes autocollants',albumSub:(a,b)=>`${a} sur ${b} trouvés. Une surprise toutes les 5 questions.`,round:'Autocollants de la manche',next:'Suivant',
+ h:'h',m:'min',q:'question',of:'sur',done:'Manche terminée !',again:'Encore une manche',learned:'Appris',facts:'calculs',
+ fastN:n=>`Réponses rapides : ${n}`,streak:n=>`Jours d’affilée : ${n}`,
  h9:(n)=>`${n}×9 = ${n}×10 − ${n} = ${n*10} − ${n} = ${n*9}`,
  h5:(n)=>`${n}×5, c’est la moitié de ${n}×10 = ${n*10}, donc ${n*5}`,
  h2:(n)=>`${n}×2, c’est ${n} + ${n} = ${n*2}`,
- h4:(n)=>`${n}×4 : double ${n} deux fois : ${n*2}, ${n*4}`,
- h8:(n)=>`${n}×8 : double ${n} trois fois : ${n*2}, ${n*4}, ${n*8}`,
+ h4:(n)=>`${n}×4 : double ${n} deux fois : ${n*2}, ${n*4}`,
+ h8:(n)=>`${n}×8 : double ${n} trois fois : ${n*2}, ${n*4}, ${n*8}`,
  h6:(n)=>`${n}×6 = ${n}×5 + ${n} = ${n*5} + ${n} = ${n*6}`,
  h7:(n)=>`${n}×7 = ${n}×5 + ${n}×2 = ${n*5} + ${n*2} = ${n*7}`,
  h3:(n)=>`${n}×3 = ${n}×2 + ${n} = ${n*2} + ${n} = ${n*3}`,
- h56:'Retiens : 5, 6, 7, 8 → 56 = 7×8',
+ h56:'Retiens : 5, 6, 7, 8 → 56 = 7×8',
  hT:(h,m)=>`1 h = 60 min. ${h} h = ${h}×60 = ${h*60} min` + (m?`, plus ${m} = ${h*60+m}`:''),
  dotsCap:(a,b)=>`${a} rangées de ${b} points`,
  P:{title:'Progrès',empty:'Rien encore. Joue une manche et le premier jour apparaîtra ici.',sub:(x,y)=>`Premier jour (${x}) et dernier (${y})`,was:'avant',learned:'Appris',acc:'Juste',time:'Temps de réponse',streak:'Jours d’affilée',hard:'Erreurs les plus fréquentes',byday:'Par jour',day:'Jour',s:'s',copy:'Copier le rapport',copied:'Copié',nocopy:'Copie impossible',q:'questions'}}
 };
 const KEY='mt-trainer-v1',ROUND=15,FAST=5000,N=[2,3,4,5,6,7,8,9];
+const FACE=(x,y,s=1)=>`<g><circle cx="${x-8*s}" cy="${y}" r="${3.3*s}" fill="#2f4a78"/><circle cx="${x+8*s}" cy="${y}" r="${3.3*s}" fill="#2f4a78"/><circle cx="${x-7*s}" cy="${y-1.2*s}" r="${1.1*s}" fill="#fff"/><circle cx="${x+9*s}" cy="${y-1.2*s}" r="${1.1*s}" fill="#fff"/><ellipse cx="${x-14*s}" cy="${y+5*s}" rx="${4*s}" ry="${2.6*s}" fill="#ff8fb0" opacity=".75"/><ellipse cx="${x+14*s}" cy="${y+5*s}" rx="${4*s}" ry="${2.6*s}" fill="#ff8fb0" opacity=".75"/><path d="M${x-3*s} ${y+4*s} Q${x} ${y+8*s} ${x+3*s} ${y+4*s}" fill="none" stroke="#2f4a78" stroke-width="${2.2*s}" stroke-linecap="round"/></g>`;
+const STAR=(cx,cy,R,r)=>{let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,d=i%2?r:R;p+=(cx+d*Math.cos(a)).toFixed(1)+','+(cy+d*Math.sin(a)).toFixed(1)+' '}return `<polygon points="${p}" fill="#ffd84d" stroke-linejoin="round"/>`};
+const RING=(n,r,cx,cy,el)=>Array.from({length:n},(_,i)=>{const a=Math.PI*2*i/n;return el(cx+r*Math.cos(a),cy+r*Math.sin(a))}).join('');
+const STK=[
+['fraise','клубничка',`<path d="M50 88 C25 70 18 45 30 33 C40 25 60 25 70 33 C82 45 75 70 50 88Z" fill="#ff7b93"/><path d="M33 31 L42 18 L50 26 L58 18 L67 31 L50 35Z" fill="#6fd3ad"/>${[[34,44],[66,44],[40,70],[60,70],[50,78]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.4" fill="#ffe08a"/>`).join('')}`+FACE(50,54)],
+['nuage','облачко',`<g fill="#bcd8ff" transform="translate(0 4)"><circle cx="34" cy="56" r="18"/><circle cx="55" cy="45" r="23"/><circle cx="72" cy="58" r="16"/><rect x="28" y="56" width="50" height="20" rx="10"/></g><g fill="#fff"><circle cx="34" cy="56" r="18"/><circle cx="55" cy="45" r="23"/><circle cx="72" cy="58" r="16"/><rect x="28" y="56" width="50" height="20" rx="10"/></g>`+FACE(52,58)],
+['étoile','звёздочка',STAR(50,54,42,20)+FACE(50,58,.8)],
+['cœur','сердечко',`<path d="M50 86 C20 63 12 45 22 32 C32 20 46 24 50 34 C54 24 68 20 78 32 C88 45 80 63 50 86Z" fill="#ff9cc0"/>`+FACE(50,52)],
+['lune','луна',`<path d="M60 12 A40 40 0 1 0 88 72 A32 32 0 1 1 60 12Z" fill="#ffe27a"/>`+FACE(36,58,.75)],
+['cupcake','капкейк',`<path d="M28 58 L72 58 L65 88 L35 88Z" fill="#9fd0ff"/><path d="M24 60 C18 46 34 36 42 38 C44 26 58 24 62 36 C72 34 84 46 76 60Z" fill="#ffc2d6"/><circle cx="52" cy="24" r="6" fill="#ff6f91"/>`+FACE(50,72,.7)],
+['glace','мороженое',`<path d="M33 54 L67 54 L50 93Z" fill="#f2c27d"/><path d="M38 62 L62 62 M42 72 L58 72" stroke="#e0a85c" stroke-width="2.5"/><circle cx="50" cy="40" r="25" fill="#c6efdc"/><circle cx="36" cy="56" r="7" fill="#c6efdc"/><circle cx="62" cy="57" r="6" fill="#c6efdc"/>`+FACE(50,42)],
+['donut','пончик',`<circle cx="50" cy="52" r="38" fill="#f2c27d"/><path d="M14 50 C14 20 86 20 86 50 C80 58 74 52 68 60 C60 66 56 56 50 62 C42 66 38 56 30 60 C24 62 20 54 14 50Z" fill="#ff9cc0"/>${[[30,32,'#fff'],[44,26,'#9fd0ff'],[62,30,'#ffe27a'],[72,42,'#fff'],[26,46,'#6fd3ad']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="7" height="3" rx="1.5" fill="${c}" transform="rotate(30 ${x} ${y})"/>`).join('')}`+FACE(50,72,.75)],
+['cerises','вишенки',`<path d="M34 60 Q42 32 60 16 M68 62 Q62 36 60 16" stroke="#4fb985" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M60 16 Q74 10 80 20 Q70 24 60 16Z" fill="#6fd3ad"/><circle cx="33" cy="70" r="17" fill="#ff6f91"/><circle cx="68" cy="70" r="17" fill="#ff6f91"/>`+FACE(33,70,.55)+FACE(68,70,.55)],
+['pomme','яблочко',`<path d="M50 32 C30 20 14 40 20 60 C26 82 42 92 50 85 C58 92 74 82 80 60 C86 40 70 20 50 32Z" fill="#9be3a0"/><path d="M50 32 Q48 20 52 12" stroke="#a0754b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M53 20 Q64 10 72 16 Q62 26 53 20Z" fill="#4fb985"/>`+FACE(50,58)],
+['soleil','солнышко',RING(10,38,50,50,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#ffd84d"/>`)+`<circle cx="50" cy="50" r="28" fill="#ffc43d"/>`+FACE(50,52,.9)],
+['ballon','шарик',`<path d="M50 76 Q44 86 52 96" stroke="#7590bd" stroke-width="2" fill="none"/><ellipse cx="50" cy="42" rx="29" ry="33" fill="#b9a8ff"/><path d="M50 74 L45 80 L55 80Z" fill="#b9a8ff"/><ellipse cx="38" cy="28" rx="5" ry="8" fill="#fff" opacity=".5"/>`+FACE(50,46)],
+['champignon','грибочек',`<rect x="35" y="50" width="30" height="36" rx="13" fill="#fff3e0" stroke="#f0d9bd" stroke-width="2"/><path d="M12 56 C12 18 88 18 88 56Z" fill="#ff7b93"/><circle cx="32" cy="38" r="6" fill="#fff"/><circle cx="56" cy="30" r="7" fill="#fff"/><circle cx="72" cy="44" r="5" fill="#fff"/>`+FACE(50,70,.6)],
+['goutte','капелька',`<path d="M50 10 C62 34 79 48 79 64 A29 29 0 0 1 21 64 C21 48 38 34 50 10Z" fill="#8fd0ff"/><ellipse cx="38" cy="58" rx="4" ry="8" fill="#fff" opacity=".6"/>`+FACE(50,66)],
+['onigiri','онигири',`<path d="M50 14 C60 14 90 66 85 78 C81 88 19 88 15 78 C10 66 40 14 50 14Z" fill="#fff" stroke="#d3e3f3" stroke-width="3"/><rect x="34" y="66" width="32" height="21" rx="3" fill="#2f4a78"/>`+FACE(50,50)],
+['macaron','макарун',`<rect x="14" y="24" width="72" height="26" rx="13" fill="#c6efdc"/><rect x="18" y="48" width="64" height="9" rx="4.5" fill="#fff8e8"/><rect x="14" y="55" width="72" height="26" rx="13" fill="#c6efdc"/>`+FACE(50,66,.75)],
+['fleur','цветочек',RING(5,23,50,50,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="#ffd3e2"/>`)+`<circle cx="50" cy="50" r="17" fill="#ffe27a"/>`+FACE(50,51,.6)],
+['tasse','чашечка',`<path d="M38 30 Q34 22 40 16 M52 30 Q48 22 54 16" stroke="#bcd8ff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M72 46 C90 46 90 72 70 72" stroke="#9fd0ff" stroke-width="7" fill="none"/><path d="M18 38 L74 38 L70 78 C68 88 24 88 22 78Z" fill="#9fd0ff"/>`+FACE(46,58)],
+['arc-en-ciel','радуга',`<path d="M14 72 A36 36 0 0 1 86 72" stroke="#ff9cc0" stroke-width="9" fill="none"/><path d="M23 72 A27 27 0 0 1 77 72" stroke="#ffe27a" stroke-width="9" fill="none"/><path d="M32 72 A18 18 0 0 1 68 72" stroke="#8fd0ff" stroke-width="9" fill="none"/><g fill="#fff" stroke="#d3e3f3" stroke-width="2"><circle cx="16" cy="76" r="11"/><circle cx="84" cy="76" r="11"/></g><g fill="#fff"><rect x="6" y="74" width="22" height="12" rx="6"/><rect x="72" y="74" width="22" height="12" rx="6"/></g>`+FACE(16,78,.4)+FACE(84,78,.4)],
+['bonbon','конфетка',`<path d="M26 50 L8 36 L10 64Z M74 50 L92 36 L90 64Z" fill="#ffc2d6"/><circle cx="50" cy="50" r="26" fill="#ff9cc0"/><path d="M34 34 Q50 50 34 66 M66 34 Q50 50 66 66" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>`+FACE(50,52,.75)],
+];
+const stkSVG=i=>`<svg viewBox="0 0 100 100" aria-hidden="true">${STK[i][2]}</svg>`;
 const k=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
-const blank=()=>{const box={};for(const a of N)for(const b of N)if(a<=b)box[k(a,b)]=(a===2||b===2||a===5||b===5)?1:0;return{box,lang:'fr',time:true,easy:false,stars:0,day:'',streak:0}};
+const blank=()=>{const box={};for(const a of N)for(const b of N)if(a<=b)box[k(a,b)]=(a===2||b===2||a===5||b===5)?1:0;return{box,lang:'fr',time:true,easy:false,stars:0,day:'',streak:0,stk:{},lastStk:[]}};
 let S;
 const load=d=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||d||blank();const b=blank();for(const x in b.box)if(!(x in s.box))s.box[x]=b.box[x];return s};
 const save=()=>{if(S)S.round=R&&phase!=='end'?{R,cur,phase,last}:null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let R,cur,input='',t0=0,phase='ask',last='';
+let helpT=0,R,cur,input='',t0=0,phase='ask',last='';
 const $=id=>document.getElementById(id);
 const L=()=>T[S.lang];
 const pool=()=>Object.keys(S.box).filter(x=>{if(!S.easy)return true;const[a,b]=x.split('x').map(Number);return!(a===2||a===5||b===2||b===5)});
@@ -189,7 +234,10 @@ function hint(q){
   for(const f of[9,5,2,4,8,6,7,3]){if(a===f)return l['h'+f](b);if(b===f)return l['h'+f](a)}
   return l.h3(a);
 }
-function newRound(){R={n:0,fast:0,retry:[]};ask()}
+const recent={};
+function say(arr,tag){const r=recent[tag]=recent[tag]||[];let c=arr.map((_,i)=>i).filter(i=>!r.includes(i));if(!c.length)c=arr.map((_,i)=>i);const i=c[Math.floor(Math.random()*c.length)];r.push(i);if(r.length>Math.min(4,arr.length-1))r.shift();return arr[i]}
+function giveSticker(){S.stk=S.stk||{};S.lastStk=S.lastStk||[];const all=STK.map((_,i)=>i),fresh=all.filter(i=>!S.stk[i]);let c=fresh.length?fresh:all.filter(i=>!S.lastStk.includes(i));const i=c[Math.floor(Math.random()*c.length)];S.stk[i]=(S.stk[i]||0)+1;S.lastStk.push(i);if(S.lastStk.length>5)S.lastStk.shift();return i}
+function newRound(){R={n:0,fast:0,retry:[],run:0,gifts:[]};ask()}
 function ask(){R.n++;cur=pick();last=cur.key;input='';phase='ask';t0=Date.now();save();draw()}
 function exprHTML(){
   const a=`<span class="ans${input?'':' empty'}">${input||'?'}</span>`,l=L();
@@ -214,22 +262,27 @@ function draw(){
   const l=L(),el=$('play');
   if(phase==='end'){
     const keys=pool(),got=keys.filter(x=>S.box[x]===3).length;
-    el.innerHTML=`<div class="end">${cat('happy')}<div class="big">♥ ${R.fast} / ${ROUND}</div><p>${l.done}</p><p>${l.fastN(R.fast)}<br>${l.streak(S.streak||1)}<br>${l.learned}: ${got} ${l.of} ${keys.length} ${l.facts}</p><button class="next" id="again">${l.again}</button></div>`;
+    el.innerHTML=`<div class="end">${cat('happy')}<div class="big">♥ ${R.fast} / ${ROUND}</div><p>${l.done}</p>${(R.gifts||[]).length?`<div class="row">${R.gifts.map(i=>`<div class="sticker">${stkSVG(i)}</div>`).join('')}</div>`:''}<p>${l.fastN(R.fast)}<br>${l.streak(S.streak||1)}<br>${l.learned}: ${got} ${l.of} ${keys.length} ${l.facts}</p><button class="next" id="again">${l.again}</button></div>`;
     $('again').onclick=newRound;$('again').focus();drawTbl();return;
   }
-  const top=`<div class="top"><span>${l.q} ${Math.min(R.n,ROUND)} ${l.of} ${ROUND}</span><div class="prog"><i style="width:${(R.n-1)/ROUND*100}%"></i></div><span class="stars"><b>♥</b> ${S.stars}</span></div>`;
+  if(phase==='gift'){const i=R.gift,n=S.stk[i],nm=STK[i][S.lang==='fr'?0:1];
+    el.innerHTML=`<div class="gift"><div class="conf">${Array.from({length:18},(_,j)=>`<i style="left:${(j*53)%100}%;animation-delay:${(j%6)*.12}s;background:${['#ff9cc0','#ffd84d','#8fd0ff','#6fd3ad','#b9a8ff'][j%5]}"></i>`).join('')}</div><h2>${R.gmsg}</h2><div class="sticker big">${stkSVG(i)}</div><p>${n>1?l.dup(nm,n):l.newOne(nm)}</p><button class="next" id="nx">${l.cont} →</button></div>`;
+    $('nx').onclick=next;$('nx').focus();drawTbl();return}
+  const left=5-((R.n-1)%5);
+  const top=`<div class="top"><span>${l.soon(left)}</span><div class="prog"><i style="width:${((R.n-1)%5)/5*100}%"></i></div><span class="stars"><b>♥</b> ${S.stars}</span></div>`;
   let body=cat(phase==='fast'||phase==='slow'?'happy':phase==='bad'?'sad':'')+`<div class="q">${exprHTML()}</div>`;
   if(phase==='ask'){
     const keys=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
     body+=`<div class="fb"></div><div class="pad">${keys.map(x=>`<button data-k="${x}" class="${x==='OK'?'go':x==='⌫'?'del':''}" aria-label="${x==='⌫'?'delete':x}">${x}</button>`).join('')}</div>`;
   }else{
     const r=phase;
-    if(r==='fast')body+=`<div class="fb ok">${l.fast[Math.floor(Math.random()*l.fast.length)]} +1 ♥</div>`;
-    else if(r==='slow')body+=`<div class="fb ok">${l.slow}</div>`;
-    else{body+=`<div class="fb bad">${l.wrong} ${cur.ans}</div><div class="hint">${hint(cur)}</div>`;if(cur.kind==='m'&&cur.a*cur.b<=48)body+=dots(Math.min(cur.a,cur.b),Math.max(cur.a,cur.b))}
+    if(r==='fast')body+=`<div class="fb ok">${R.msg||''} +1 ♥</div>`;
+    else if(r==='slow')body+=`<div class="fb ok">${R.msg||''}</div>`;
+    else{body+=`<div class="fb bad">${R.msg||''} ${cur.ans}</div><div class="hint">${hint(cur)}</div>`;if(cur.kind==='m'&&cur.a*cur.b<=48)body+=dots(Math.min(cur.a,cur.b),Math.max(cur.a,cur.b))}
     body+=`<button class="next" id="nx">${l.next} →</button>`;
   }
   el.innerHTML=top+body;
+  clearTimeout(helpT);if(phase==='ask')helpT=setTimeout(()=>{const f=el.querySelector('.fb');if(f&&phase==='ask'&&!f.innerHTML){f.innerHTML=`<button class="help" id="hb">${l.help}</button>`;$('hb').onclick=()=>{R.helped=true;const h=hint(cur),a=String(cur.ans),i=h.lastIndexOf(a),t=k(cur.a,cur.b)==='7x8'&&cur.kind==='m'||i<0?h:h.slice(0,i)+'?'+h.slice(i+a.length);f.innerHTML=`<div class="hint">${l.tip} ${t}</div>`}}},8000);
   el.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
   if($('nx')){$('nx').onclick=next;$('nx').focus()}
   drawTbl();
@@ -256,12 +309,13 @@ function logA(ok,ms,m){S.log=S.log||{};S.err=S.err||{};const t=today(),d=S.log[t
 function check(){
   bump();
   const ok=Number(input)===cur.ans,ms=Date.now()-t0,m=cur.kind==='m';
+  R.run=ok?(R.run||0)+1:0;const l=L();R.msg=ok&&ms<=FAST?say(l.fast,'f'):ok?say(l.ok,'o'):say(l.wrong,'w');if(ok&&R.run>=3&&R.run%2===1)R.msg+=' '+l.combo(R.run);
   if(ok&&ms<=FAST){phase='fast';R.fast++;S.stars++;if(m)S.box[cur.key]=Math.min(3,S.box[cur.key]+1)}
   else if(ok){phase='slow';if(m&&S.box[cur.key]===0)S.box[cur.key]=1}
   else{phase='bad';try{navigator.vibrate&&navigator.vibrate(120)}catch(e){};if(m)S.box[cur.key]=0;R.retry.push({q:{...cur},at:R.n+3})}
   logA(ok,ms,m);save();draw();
 }
-function next(){if(R.n>=ROUND){phase='end';save();draw()}else ask()}
+function next(){if(phase!=='gift'&&R.n%5===0){R.gifts=R.gifts||[];R.gift=giveSticker();R.gifts.push(R.gift);R.gmsg=say(L().gift,'g');phase='gift';save();draw();return}if(R.n>=ROUND){phase='end';save();draw()}else ask()}
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){if(phase==='ask'){e.preventDefault();key('OK')}}});
 function texts(){
   const l=L();document.documentElement.lang=S.lang;document.title=l.title;
@@ -277,11 +331,13 @@ const fmtD=t=>{const[y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d).to
 function stat(d){return{acc:d.n?Math.round(d.ok/d.n*100):0,sec:d.c?(d.ms/d.c/1000):null,learned:d.learned,n:d.n}}
 function drawProg(){
   const l=L(),P=l.P,log=S.log||{},days=Object.keys(log).sort(),el=$('prog');
-  if(!days.length){el.innerHTML=`<h2>${P.title}</h2><p class="sub">${P.empty}</p>`;return}
+  const st=S.stk||{},got=STK.filter((_,i)=>st[i]).length;
+  const alb=`<h2>${l.album}</h2><p class="sub">${l.albumSub(got,STK.length)}</p><div class="album">${STK.map((x,i)=>st[i]?`<div class="sticker" title="${x[S.lang==='fr'?0:1]}">${stkSVG(i)}${st[i]>1?`<em>×${st[i]}</em>`:''}</div>`:`<div class="sticker none">?</div>`).join('')}</div>`;
+  if(!days.length){el.innerHTML=alb+`<h2>${P.title}</h2><p class="sub">${P.empty}</p>`;return}
   const a=stat(log[days[0]]),b=stat(log[days[days.length-1]]),tot=pool().length;
   const sec=x=>x==null?'–':x.toFixed(1).replace('.',S.lang==='fr'?',':'.')+' '+P.s;
   const card=(lab,x,y,up)=>`<div><small>${lab}</small><b class="${up?'up':''}">${y}</b><br><span>${P.was} ${x}</span></div>`;
-  let h=`<h2>${P.title}</h2><p class="sub">${P.sub(fmtD(days[0]),fmtD(days[days.length-1]))}</p><div class="cmp">`
+  let h=alb+`<h2 style="margin-top:26px">${P.title}</h2><p class="sub">${P.sub(fmtD(days[0]),fmtD(days[days.length-1]))}</p><div class="cmp">`
    +card(P.learned,a.learned+' / '+tot,b.learned+' / '+tot,b.learned>a.learned)
    +card(P.acc,a.acc+' %',b.acc+' %',b.acc>a.acc)
    +card(P.time,sec(a.sec),sec(b.sec),a.sec!=null&&b.sec!=null&&b.sec<a.sec)

@@ -98,7 +98,11 @@ details.parents summary{font:700 16px Nunito,sans-serif;color:var(--soft);cursor
 @keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sticker.big,.conf i{animation:none}.conf{display:none}}
 .help{font:700 17px Nunito,sans-serif;border:2px dashed var(--sun);background:var(--cell);color:var(--ink);border-radius:14px;min-height:44px;padding:6px 16px;cursor:pointer;animation:pop .5s ease}
-.fb .hint{margin:0;text-align:center}
+.fb .hint{margin:8px 0 0;text-align:center;font-size:15px}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts4 button{font:700 26px Fredoka,sans-serif;min-height:52px;border:2px dashed var(--sun);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.opts4 button:disabled{opacity:.3;border-style:solid}
+.opts4 button.right{background:var(--grn);border-color:var(--grn);color:#fff}
 .fb{min-height:64px;text-align:center;font-weight:800;font-size:19px;padding:6px 4px}
 .fb.ok{color:var(--grn)}.fb.bad{color:var(--red)}
 .hint{background:var(--cell);border-radius:16px;padding:12px 14px;margin:4px 0 10px;font-weight:700;text-align:left}
@@ -278,8 +282,12 @@ function hint(q){
 const recent={};
 function say(arr,tag){const r=recent[tag]=recent[tag]||[];let c=arr.map((_,i)=>i).filter(i=>!r.includes(i));if(!c.length)c=arr.map((_,i)=>i);const i=c[Math.floor(Math.random()*c.length)];r.push(i);if(r.length>Math.min(4,arr.length-1))r.shift();return arr[i].replace('{n}',esc(S.name||''))}
 function giveSticker(){S.stk=S.stk||{};S.lastStk=S.lastStk||[];const all=STK.map((_,i)=>i),fresh=all.filter(i=>!S.stk[i]);let c=fresh.length?fresh:all.filter(i=>!S.lastStk.includes(i));const i=c[Math.floor(Math.random()*c.length)];S.stk[i]=(S.stk[i]||0)+1;S.lastStk.push(i);if(S.lastStk.length>5)S.lastStk.shift();return i}
+function choices(){const a=cur.ans,set=new Set();let c=[];
+  if(cur.kind==='m'){const{a:x,b:y}=cur;c=[x*(y+1),x*(y-1),(x+1)*y,(x-1)*y,x*(y+2),(x+2)*y,a+10,a-10]}else c=[a+15,a-15,a+30,a-30,a+60,a-60];
+  c=c.filter(v=>v>0&&v!==a).sort(()=>Math.random()-.5);for(const v of c){if(set.size>=3)break;set.add(v)}
+  return [a,...set].sort((p,q)=>p-q)}
 function newRound(){R={n:0,fast:0,retry:[],run:0,gifts:[]};ask()}
-function ask(){R.n++;cur=pick();last=cur.key;input='';phase='ask';t0=Date.now();save();draw()}
+function ask(){R.helped=false;R.n++;cur=pick();last=cur.key;input='';phase='ask';t0=Date.now();save();draw()}
 function exprHTML(){
   const a=`<span class="ans${input?'':' empty'}">${input||'?'}</span>`,l=L();
   if(cur.kind==='t')return `<div class="small">${cur.h} ${l.h}${cur.m?' '+cur.m+' '+l.m:''} =</div><div class="expr">${a} <span class="small">${l.m}</span></div>`;
@@ -369,7 +377,7 @@ function draw(){
     body+=`<button class="next" id="nx">${l.next} →</button>`;
   }
   el.innerHTML=top+body;
-  clearTimeout(helpT);if(phase==='ask')helpT=setTimeout(()=>{const f=el.querySelector('.fb');if(f&&phase==='ask'&&!f.innerHTML){f.innerHTML=`<button class="help" id="hb">${l.help.replace('{n}',esc(S.name||''))}</button>`;$('hb').onclick=()=>{R.helped=true;const h=hint(cur),a=String(cur.ans),i=h.lastIndexOf(a),t=k(cur.a,cur.b)==='7x8'&&cur.kind==='m'||i<0?h:h.slice(0,i)+'?'+h.slice(i+a.length);f.innerHTML=`<div class="hint">${l.tip} ${t}</div>`}}},8000);
+  clearTimeout(helpT);if(phase==='ask')helpT=setTimeout(()=>{const f=el.querySelector('.fb');if(f&&phase==='ask'&&!f.innerHTML){f.innerHTML=`<button class="help" id="hb">${l.help.replace('{n}',esc(S.name||''))}</button>`;$('hb').onclick=()=>{R.helped=true;const h=hint(cur),a=String(cur.ans),i=h.lastIndexOf(a),t=k(cur.a,cur.b)==='7x8'&&cur.kind==='m'||i<0?h:h.slice(0,i)+'?'+h.slice(i+a.length);const ch=choices();f.innerHTML=`<div class="opts4">${ch.map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div><div class="hint">${l.tip} ${t}</div>`;f.querySelectorAll('.opts4 button').forEach(b=>b.onclick=()=>{if(busy||phase!=='ask')return;if(+b.dataset.v===cur.ans){input=b.dataset.v;b.classList.add('right');busy=true;setTimeout(()=>{busy=false;check()},350)}else{b.disabled=true;snd('bad')}})}}},8000);
   el.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
   if($('nx')){$('nx').onclick=next;$('nx').focus()}
   drawTbl();
@@ -403,8 +411,8 @@ function check(){
   const ok=Number(input)===cur.ans,ms=Date.now()-t0,m=cur.kind==='m';
   R.run=ok?(R.run||0)+1:0;const l=L();R.msg=ok&&ms<=FAST?say(l.fast,'f'):ok?say(l.ok,'o'):say(l.wrong,'w');if(ok&&R.run>=3&&R.run%2===1)R.msg+=' '+l.combo(R.run);
   R.mast='';
-  if(ok&&ms<=FAST){phase='fast';R.fast++;S.stars++;if(m){const pv=S.box[cur.key];S.box[cur.key]=Math.min(3,pv+1);if(pv===2)R.mast=l.master(Math.min(cur.a,cur.b),Math.max(cur.a,cur.b))}}
-  else if(ok){phase='slow';if(m&&S.box[cur.key]===0)S.box[cur.key]=1}
+  if(ok&&ms<=FAST&&!R.helped){phase='fast';R.fast++;S.stars++;if(m){const pv=S.box[cur.key];S.box[cur.key]=Math.min(3,pv+1);if(pv===2)R.mast=l.master(Math.min(cur.a,cur.b),Math.max(cur.a,cur.b))}}
+  else if(ok){phase='slow';if(m&&S.box[cur.key]===0)S.box[cur.key]=1;if(R.helped)R.retry.push({q:{...cur},at:R.n+3})}
   else{phase='bad';try{navigator.vibrate&&navigator.vibrate(120)}catch(e){};if(m)S.box[cur.key]=0;R.retry.push({q:{...cur},at:R.n+3})}
   logA(ok,ms,m);if(phase==='bad')input='';snd(R.mast?'master':phase==='bad'?'bad':phase==='fast'?'fast':'ok');save();draw();
 }

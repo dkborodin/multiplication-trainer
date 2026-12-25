@@ -9,3 +9,7 @@ A small kawaii browser game for learning the 2–9 times tables (French / Russia
 - Progress and a folded parents' section with daily stats
 
 Play: https://dkborodin.github.io/multiplication-trainer/
+
+## Le livre de Kon
+
+A manga game for learning hiragana, in `japonais/`: https://dkborodin.github.io/multiplication-trainer/japonais/

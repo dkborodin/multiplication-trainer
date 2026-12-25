@@ -3,7 +3,7 @@ document.body.insertAdjacentHTML('afterbegin', DEFS);
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const KEY = 'kon-hiragana-v1';
-let S = {name: '', hair: '#5b3a2e', lang: 'fr', snd: 1, ch: {}, k: {}, days: {}, all: 0, round: null};
+let S = {name: '', hair: '#5b3a2e', lang: 'fr', snd: 1, ch: {}, k: {}, days: {}, art: {}, ink: 0, all: 0, round: null};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
@@ -27,7 +27,9 @@ const TXT = {
   kana: ['Signes', 'Знаки'], wordsT: ['Mots', 'Слова'], manga: ['Manga', 'Манга'], dak: ['Avec deux petits traits ou un rond', 'С двумя чёрточками или кружком'],
   nowords: ['Les mots arrivent ici dès ta première leçon.', 'Слова появятся здесь после первого урока.'], nomanga: ['Chaque page retrouvée viendra se ranger ici.', 'Каждая найденная страница появится здесь.'],
   par: ['Pour les parents', 'Для родителей'], lk: ['signes bien connus', 'знаков знает хорошо'], ld: ['jours de jeu', 'дней занятий'], lm: ['minutes en tout', 'минут всего'], hard: ['Signes difficiles', 'Трудные знаки'],
-  all: ['Ouvrir toutes les pages', 'Открыть все страницы'], reset: ['Tout effacer', 'Стереть всё'], sure: ['Effacer toute la progression ?', 'Стереть весь прогресс?'], yes: ['Oui, effacer', 'Да, стереть'], no: ['Annuler', 'Отмена'], close: ['Fermer', 'Закрыть'],
+  all: ['Ouvrir toutes les pages', 'Открыть все страницы'], reset: ['Tout effacer', 'Стереть всё'], sure: ['Effacer toute la progression ?', 'Стереть весь прогресс?'], yes: ['Oui, effacer', 'Да, стереть'], no: ['Annuler', 'Отмена'], studio: ['Atelier', 'Мастерская'], studioT: ['Choisis une encre et un mot, puis écris-le. Kon garde tes dessins.', 'Выбери чернила и слово, потом напиши его. Кон сохранит твои рисунки.'], mine: ['Mes dessins', 'Мои рисунки'], kept: ['Kon adore ! Ton dessin est gardé.', 'Кон в восторге! Рисунок сохранён.'], other: ['Un autre mot', 'Другое слово'], ink: ['Encre', 'Чернила'],
+  qd: ['Écoute, puis dessine le signe', 'Послушай и нарисуй знак'], qv: ['Dessine le mot « {x} »', 'Нарисуй слово «{x}»'],
+  close: ['Fermer', 'Закрыть'],
   edit: ['Prénom et cheveux', 'Имя и волосы'], sndOn: ['Son activé', 'Звук включён'], sndOff: ['Son coupé', 'Звук выключен'], listen: ['Écouter', 'Слушать'],
   st: ['Commence au point rouge et suis la flèche.', 'Начни с красной точки и веди по стрелке.']
 };
@@ -109,12 +111,30 @@ function animate(svg, k) {
   });
   return at;
 }
+// inks. The last one changes colour with every stroke
+const INKS = ['#22305c', '#e23f60', '#2f7fd0', '#1f8a63', '#8a4fd0', 'rainbow'], BOW = ['#e23f60', '#f08a24', '#1f8a63', '#2f7fd0', '#8a4fd0', '#d6489b'];
+const inkOf = (i, k = S.ink) => INKS[k] === 'rainbow' ? BOW[i % 6] : INKS[k] || INK;
+// smooth line through the points of a finger stroke
+const line2d = P => { let d = `M${P[0]}`; for (let i = 1; i < P.length - 1; i++) d += `Q${P[i]} ${(P[i][0] + P[i + 1][0]) / 2} ${(P[i][1] + P[i + 1][1]) / 2}`; return d + `L${P[P.length - 1]}`; };
+const inkRow = () => `<div class="row mid" style="gap:5px" role="group" aria-label="${t('ink')}">${INKS.map((c, i) => `<button class="sw ink" data-ink="${i}" aria-label="${t('ink')} ${i + 1}" aria-pressed="${i === S.ink}" style="background:${c === 'rainbow' ? `conic-gradient(${BOW},${BOW[0]})` : c}"></button>`).join('')}</div>`;
+const inkBind = () => app.querySelectorAll('[data-ink]').forEach(b => b.onclick = () => { S.ink = +b.dataset.ink; save(); app.querySelectorAll('[data-ink]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+// a whole word, one sign after another. art = one list of strokes per sign
+function writer(word, o) {
+  const ch = [...word], art = [], sl = app.querySelectorAll('.slots span'); let T;
+  const step = () => {
+    sl.forEach((e, i) => { e.className = i < art.length ? 'f' : i === art.length ? 'cur' : ''; if (art[i]) e.innerHTML = mini(art[i], S.ink); });
+    if (art.length === ch.length) return o.done(art);
+    const k = ch[art.length]; T = tracer($('#pad'), k, {blank: o.blank, miss: o.miss, done: (e, own) => { say('l:' + k); art.push(own); setTimeout(() => { if ($('#pad')) step(); }, art.length === ch.length ? 100 : 650); }});
+  };
+  step(); return {demo: () => T.demo()};
+}
+const mini = (a, ink) => `<svg viewBox="0 0 109 109" class="mini">${a.map((p, i) => `<path d="${line2d(p)}" stroke="${inkOf(i, ink)}"/>`).join('')}</svg>`;
 function tracer(svg, k, o) {
-  let n = 0, miss = 0, errs = 0, pts = null, line, busy = 0;
+  let n = 0, miss = 0, errs = 0, pts = null, line, busy = 0; const own = [];
   const paths = STROKES[k];
   function draw() {
     svg._run = null; svg.innerHTML = '';
-    paths.forEach((d, i) => { if (i < n) svg.append(mk('path', {d, stroke: INK})); else if (!o.blank || miss > 1) svg.append(mk('path', {d, stroke: '#d3e3f6'})); });
+    paths.forEach((d, i) => { if (i < n) svg.append(mk('path', {d: line2d(own[i]), stroke: inkOf(i)})); else if (!o.blank || miss > 1) svg.append(mk('path', {d, stroke: '#d3e3f6'})); });
     if (n < paths.length && (!o.blank || miss > 0)) {
       const g = mk('path', {d: paths[n], stroke: '#8cc3f5'}); svg.append(g); const s = sample(g, 30), a = s[0], b = s[29], c = s[26], an = Math.atan2(b[1] - c[1], b[0] - c[0]);
       svg.append(mk('path', {d: `M${b[0] - Math.cos(an - .6) * 8} ${b[1] - Math.sin(an - .6) * 8}L${b[0]} ${b[1]}L${b[0] - Math.cos(an + .6) * 8} ${b[1] - Math.sin(an + .6) * 8}`, stroke: '#2f7fd0', style: 'stroke-width:2.5'}));
@@ -122,7 +142,7 @@ function tracer(svg, k, o) {
     }
   }
   const pt = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 109, (e.clientY - r.top) / r.height * 109]; };
-  svg.onpointerdown = e => { if (busy || n >= paths.length) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch {} pts = [pt(e)]; line = mk('path', {stroke: '#e23f60', d: ''}); svg.append(line); };
+  svg.onpointerdown = e => { if (busy || n >= paths.length) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch {} pts = [pt(e)]; line = mk('path', {stroke: inkOf(n), d: ''}); svg.append(line); };
   svg.onpointermove = e => { if (!pts) return; const p = pt(e); if (dist(p, pts[pts.length - 1]) > .8) { pts.push(p); line.setAttribute('d', 'M' + pts.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L')); } };
   svg.onpointercancel = () => { pts = null; draw(); };
   svg.onpointerup = () => {
@@ -130,7 +150,7 @@ function tracer(svg, k, o) {
     const ref = mk('path', {d: paths[n]}); svg.append(ref); const R = sample(ref), U = resample(P), e = 1 + Math.min(miss, 4) * .3;
     const mean = R.reduce((s, q, i) => s + dist(q, U[i]), 0) / 24;
     const ok = mean < 14 * e && dist(R[0], U[0]) < 20 * e && dist(R[23], U[23]) < 22 * e;
-    if (ok) { n++; miss = 0; draw(); if (n === paths.length) o.done(errs); }
+    if (ok) { own.push(U.map(q => q.map(v => Math.round(v)))); n++; miss = 0; draw(); if (n === paths.length) o.done(errs, own); }
     else { miss++; errs++; draw(); svg.classList.remove('shake'); svg.getBoundingClientRect(); svg.classList.add('shake'); o.miss && o.miss(); }
   };
   draw();
@@ -173,12 +193,13 @@ function home() {
     box = `<h2>${t('page')} ${c + 1} : ${esc(PAGES[c].t[li()])}</h2><p class="jp" style="font-size:30px;letter-spacing:.12em">${KANA_ROWS[c].map(k => k[0]).join('')}</p><div class="steps">${[0, 1, 2].map(i => `<button data-c="${c}" data-s="${i}" class="${s[i] ? 'done' : i === n ? 'now' : ''}" ${i > n && !S.all ? 'disabled' : ''}>${t('s' + i)}</button>`).join('')}</div><button class="btn" data-c="${c}" data-s="${n}">${t('cont')}</button>`;
   } else box = `<h2>${t('fin')}</h2><p>${t('finT')}</p><button class="btn" id="rev2">${t('review')}</button>`;
   const rev = c >= 0 && d.length >= 5 && learned().length > 5 ? `<section class="box row" style="margin-top:12px;justify-content:space-between"><p style="flex:1 1 200px">${t('reviewT')}</p><button class="btn alt" id="rev">${t('review')}</button></section>` : '';
-  app.innerHTML = `<section class="box hero">${hero}<div class="go">${box}</div></section>${rev}<div class="sec"><h2>${t('pages')}</h2></div><div class="chs">${PAGES.map((p, i) => open(i)
+  const atl = learned().length ? `<section class="box row" style="margin-top:12px;justify-content:space-between"><p style="flex:1 1 200px">${t('studioT')}</p><button class="btn alt" id="atl">${t('studio')}</button></section>` : '';
+  app.innerHTML = `<section class="box hero">${hero}<div class="go">${box}</div></section>${rev}${atl}<div class="sec"><h2>${t('pages')}</h2></div><div class="chs">${PAGES.map((p, i) => open(i)
     ? `<button class="ch" data-open="${i}"><span class="pic">${stg(i)[2] ? `<svg viewBox="0 0 300 150">${SCENES[p.p[0].s]()}</svg>` : `<span class="jp" style="font-size:40px">${KANA_ROWS[i][0][0]}</span>`}</span><b>${i + 1}. ${esc(p.t[li()])}</b><span class="jp">${KANA_ROWS[i].map(k => k[0]).join('')}</span></button>`
     : `<div class="ch lock"><span class="pic"><span>？</span></span><b>${t('page')} ${i + 1}</b><span class="jp">${KANA_ROWS[i].map(k => k[0]).join('')}</span></div>`).join('')}</div>`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => stage(+b.dataset.c, +b.dataset.s));
   app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => chapter(+b.dataset.open));
-  const r = $('#rev') || $('#rev2'); if (r) r.onclick = review;
+  const r = $('#rev') || $('#rev2'); if (r) r.onclick = review; if ($('#atl')) $('#atl').onclick = () => go('atelier', () => studio());
 }
 function chapter(c) {
   const s = stg(c); let n = s.indexOf(0); if (n < 0) n = 3;
@@ -196,16 +217,16 @@ function learn(c, i) {
     app.innerHTML = `<div class="act">${bar(1)}<section class="box card"><h2>${t('words')}</h2><p class="dim">${t('tapw')}</p>${wordList(WORD_ROWS[c])}<button class="btn" id="n" style="margin-top:auto">${t('next')}</button></section></div>`;
     $('#n').onclick = () => { finish(c, 0); done(c, 0); }; return;
   }
-  const k = KI[row[i >> 1][0]], ex = WORD_ROWS[c].find(w => w[0].includes(k.k));
+  const k = KI[row[i >> 1][0]], ex = WORD_ROWS.flat().find(w => w[0] === ANCHOR[k.k]);
   if (i % 2 === 0) {
     app.innerHTML = `<div class="act">${bar(i / N)}<section class="box card"><div class="duo">${pad}<div class="row mid">${spk(k.k, 1)}<h2><span style="font-size:34px">${rom(k.k)}</span></h2><span class="dim">${t('says')} « ${esc(k.say[li()])} »</span></div></div>
      <p class="hint">${esc(k.hint[li()])}</p>${NOTES_K[k.k] ? `<p class="dim">${NOTES_K[k.k][li()]}</p>` : ''}${ex ? `<button class="small row mid" style="align-self:center" data-say="${ex[0]}"><span style="width:34px;height:34px">${pic(ex[4])}</span><span class="jp" style="font-size:22px">${ex[0].replace(k.k, `<span style="color:var(--red)">${k.k}</span>`)}</span> ${esc(ex[2 + li()])}</button>` : ''}
      <div class="row mid" style="margin-top:auto"><button class="btn alt" id="a">${t('again')}</button><button class="btn" id="n">${t('write')}</button></div></section></div>`;
     animate($('#pad'), k.k); say(k.k); $('#a').onclick = () => { animate($('#pad'), k.k); say(k.k); };
   } else {
-    app.innerHTML = `<div class="act">${bar(i / N)}<section class="box card"><h2>${t('write')} : ${rom(k.k)}</h2>${pad}<div id="fb">${konSay('ok', t('writeT'))}</div><div class="row mid" style="margin-top:auto"><button class="btn alt" id="a">${t('show')}</button><button class="btn" id="n">${t('skip')}</button></div></section></div>`;
-    const T = tracer($('#pad'), k.k, {miss: () => $('#fb').innerHTML = konSay('ok', t('st')), done: () => { chime(); say(k.k); $('#fb').innerHTML = konSay('happy', pick(PRAISE[li()])); $('#n').textContent = t('next'); $('#a').hidden = true; }});
-    $('#a').onclick = () => T.demo();
+    app.innerHTML = `<div class="act">${bar(i / N)}<section class="box card"><h2>${t('write')} : ${rom(k.k)}</h2>${inkRow()}${pad}<div id="fb">${konSay('ok', t('writeT'))}</div><div class="row mid" style="margin-top:auto"><button class="btn alt" id="a">${t('show')}</button><button class="btn" id="n">${t('skip')}</button></div></section></div>`;
+    const T = tracer($('#pad'), k.k, {miss: () => $('#fb').innerHTML = konSay('ok', t('st')), done: () => { chime(); say('l:' + k.k); $('#fb').innerHTML = konSay('happy', pick(PRAISE[li()])); $('#n').textContent = t('next'); $('#a').hidden = true; }});
+    inkBind(); $('#a').onclick = () => T.demo();
   }
   $('#n').onclick = () => { spent(); save(); learn(c, i + 1); window.scrollTo(0, 0); };
 }
@@ -216,31 +237,32 @@ const wordList = a => `<div class="wl">${a.map(w => `<button data-say="${w[0]}">
 function newRound(c) {
   const cur = KANA_ROWS[c].map(k => k[0]), old = learned().filter(k => KI[k].c < c).sort((a, b) => ks(a).b - ks(b).b || Math.random() - .5).slice(0, 2);
   const ws = shuffle(WORD_ROWS[c].map(w => w[0])), long = ws.filter(w => w.length > 1), q = [];
-  shuffle(cur).forEach((k, i) => q.push([i % 2 && k !== 'を' ? 's' : 'r', k]));
+  shuffle(cur).forEach((k, i) => q.push([k === 'を' ? 'r' : 'rdrdt'[i % 5], k]));
   old.forEach((k, i) => q.push([i % 2 && k !== 'を' ? 's' : 'r', k]));
-  q.push(['p', ws[0]], ['b', long.find(w => w !== ws[0])], ['w', ws.find((w, i) => i && w !== long.find(x => x !== ws[0]))], ['b', long[long.length - 1]], ['t', cur[Math.random() * cur.length | 0]]);
+  q.push(['p', ws[0]], ['b', long.find(w => w !== ws[0])], ['w', ws.find((w, i) => i && w !== long.find(x => x !== ws[0]))], ['v', long.filter(w => w.length <= 3 && w !== ws[0])[0] || long[0]]);
   return S.round = {c, q, i: 0, max: q.length};
 }
 function review() {
   const L = learned(), D = due(), pool = [...D, ...shuffle(L.filter(k => !D.includes(k)))].slice(0, 8), W = shuffle(Object.keys(WI).filter(w => w.length > 1 && stg(WI[w].c)[0])).slice(0, 3);
-  const q = [...pool.map((k, i) => [i % 4 === 3 ? 't' : i % 2 && k !== 'を' ? 's' : 'r', k]), ...W.map((w, i) => ['pbw'[i], w])];
+  const q = [...pool.map((k, i) => ['rdst'[i % 4].replace(/[ds]/, x => k === 'を' ? 'r' : x), k]), ...W.map((w, i) => ['pvw'[i], w])];
   if (q.length) go('jeu', () => quiz(S.round = {c: -1, q: shuffle(q), i: 0, max: q.length}));
 }
 function quiz(R) {
   again = () => quiz(R); save(); clearTimeout(timer);
   if (R.i >= R.q.length) { if (R.c >= 0) finish(R.c, 1); else { S.round = null; spent(); save(); } return done(R.c, 1); }
   let [m, k] = R.q[R.i], first = true, over = false;
-  if (m === 's' && !S.snd) m = 'x';
-  const isK = 'srxt'.includes(m), cmax = R.c < 0 ? 10 : R.c, L = li();
+  if (!S.snd) m = m === 's' ? 'x' : m === 'd' ? 't' : m;
+  const isK = 'srxtd'.includes(m), cmax = R.c < 0 ? 10 : R.c, L = li();
   const poolK = Object.keys(KI).filter(x => KI[x].c <= cmax && (R.c >= 0 || stg(KI[x].c)[0])), poolW = Object.keys(WI).filter(x => WI[x].c <= cmax && (R.c >= 0 || stg(WI[x].c)[0]));
   const hintFor = () => isK ? `<b class="jp" style="font-size:22px">${k}</b> : ${esc(KI[k].hint[L])}` : `<b class="jp" style="font-size:22px">${k}</b> : ${esc(WI[k].tr[L])}`;
+  const withWord = k => { const w = WI[ANCHOR[k]]; return `<span class="row" style="gap:6px"><span style="width:32px;height:32px">${pic(w.pic)}</span><span class="jp" style="font-size:22px">${w.k.replace(k, `<span style="color:var(--red)">${k}</span>`)}</span> ${esc(w.tr[L])}</span>`; };
   const frame = (title, mid, low) => app.innerHTML = `<div class="act">${bar(R.i / R.q.length)}<section class="box card"><h2>${title}</h2>${mid}${low}</section><div id="fb">${konSay('ok', '')}</div><button class="btn" id="n" hidden>${t('next')}</button></div>`;
   const next = () => { spent(); R.i++; quiz(R); window.scrollTo(0, 0); };
   const win = () => {
-    over = true; chime(); setTimeout(() => say(k), 220); if (isK) mark(k, first);
+    over = true; chime(); setTimeout(() => say(k), 'td'.includes(m) ? 500 : 220); if (isK) mark(k, first);
     if (!first && R.q.length < R.max + 5) R.q.splice(Math.min(R.i + 4, R.q.length), 0, [R.q[R.i][0], k]);
-    $('#fb').innerHTML = konSay('happy', first ? pick(PRAISE[L]) : hintFor()); const n = $('#n'); n.hidden = false; n.onclick = next; save();
-    if (first) timer = setTimeout(next, 1500);
+    $('#fb').innerHTML = konSay('happy', first ? pick(PRAISE[L]) + (isK ? ` ${withWord(k)}` : '') : hintFor()); const n = $('#n'); n.hidden = false; n.onclick = next; save();
+    if (first) timer = setTimeout(next, isK && S.snd ? 2900 : 1900);
   };
   const lose = () => { first = false; $('#fb').innerHTML = konSay('sad', `${pick(OOPS[L])}<br>${hintFor()}`); };
   const choices = (list, html, cls) => `<div class="opts">${shuffle(list).map(o => `<button class="opt ${cls}" data-o="${esc(o)}">${html(o)}</button>`).join('')}</div>`;
@@ -250,14 +272,18 @@ function quiz(R) {
   else if (m === 'r') { frame(t('qr'), `<div class="kana">${k}</div>`, choices([k, ...distract(k, 3, poolK)], rom, '')); bind(); }
   else if (m === 'p') { frame(t('qp', WI[k].tr[L]), `<span class="pict">${pic(WI[k].pic)}</span>`, choices([k, ...others()], o => o, 'jp')); bind(); }
   else if (m === 'w') { frame(t('qw'), `<div class="word">${k}</div>${spk(k, 1)}`, choices([k, ...others()], o => pic(WI[o].pic) + esc(WI[o].tr[L]), 'pc')); bind(); }
-  else if (m === 't') {
-    frame(`${t('mem')} « ${rom(k)} »`, pad, `<div class="row mid" style="margin-top:auto"><button class="btn alt" id="a">${t('show')}</button></div>`);
-    const T = tracer($('#pad'), k, {blank: true, miss: () => { first = false; $('#fb').innerHTML = konSay('ok', t('st')); }, done: () => win()}); $('#a').onclick = () => { first = false; T.demo(); };
+  else if (m === 'v') {
+    frame(t('qv', WI[k].tr[L]), `<div class="row mid"><span style="width:56px;height:56px">${pic(WI[k].pic)}</span>${spk(k, 1)}<div class="slots">${[...k].map(c => `<span class="g">${c}</span>`).join('')}</div></div>${pad}`, `<div class="row mid" style="margin-top:auto"><button class="btn alt" id="a">${t('show')}</button></div>`);
+    const T = writer(k, {miss: () => $('#fb').innerHTML = konSay('ok', t('st')), done: () => win()}); $('#a').onclick = () => T.demo();
+  }
+  else if (m === 't' || m === 'd') {
+    frame(m === 'd' ? t('qd') : `${t('mem')} « ${rom(k)} »`, (m === 'd' ? spk(k, 1) : '') + pad, `<div class="row mid" style="margin-top:auto"><button class="btn alt" id="a">${t('show')}</button></div>`);
+    const T = tracer($('#pad'), k, {blank: true, miss: () => { first = false; $('#fb').innerHTML = konSay('ok', t('st')); }, done: () => win()}); $('#a').onclick = () => { first = false; T.demo(); }; if (m === 'd') say(k);
   } else {
     const ch = [...k], extra = distract(ch[0], Math.max(1, 6 - ch.length > 2 ? 2 : 1), poolK.filter(x => !ch.includes(x))); let n = 0;
     frame(t('qb', WI[k].tr[L]), `<span class="pict">${pic(WI[k].pic)}</span>${spk(k, 1)}<div class="slots">${ch.map(() => '<span></span>').join('')}</div>`, `<div class="tiles">${shuffle([...ch, ...extra]).map(o => `<button class="tile">${o}</button>`).join('')}</div>`);
     const sl = app.querySelectorAll('.slots span');
-    app.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (over || b.disabled) return; if (b.textContent === ch[n]) { sl[n].textContent = ch[n]; sl[n].className = 'f'; b.disabled = true; say(ch[n]); if (++n === ch.length) win(); } else { b.classList.remove('shake'); b.getBoundingClientRect(); b.classList.add('shake'); first = false; $('#fb').innerHTML = konSay('sad', `${pick(OOPS[L])}<br><b class="jp" style="font-size:22px">${ch[n]}</b> = ${rom(ch[n])}`); } });
+    app.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (over || b.disabled) return; if (b.textContent === ch[n]) { sl[n].textContent = ch[n]; sl[n].className = 'f'; b.disabled = true; say('l:' + ch[n]); if (++n === ch.length) win(); } else { b.classList.remove('shake'); b.getBoundingClientRect(); b.classList.add('shake'); first = false; $('#fb').innerHTML = konSay('sad', `${pick(OOPS[L])}<br><b class="jp" style="font-size:22px">${ch[n]}</b> = ${rom(ch[n])}`); } });
   }
 }
 
@@ -283,6 +309,23 @@ function done(c, i) {
   if (n) $('#n').onclick = () => stage(...n); $('#h').onclick = () => go('home', home);
 }
 
+// studio: draw any known word in a chosen ink, keep the drawing
+const poster = w => { const a = S.art[w]; return `<div class="post"><span>${pic(WI[w].pic)}</span><div>${a.s.map(x => mini(x, a.i)).join('')}</div><small>${esc(WI[w].tr[li()])}</small></div>`; };
+function studio(w) {
+  again = () => studio(w);
+  const W = Object.keys(WI).filter(x => stg(WI[x].c)[0] && x.length <= 5), mine = Object.keys(S.art).filter(x => WI[x]).reverse();
+  if (!w) {
+    app.innerHTML = `<section class="box"><h2 style="font-size:26px">${t('studio')}</h2><p style="margin:8px 0 14px">${t('studioT')}</p>${inkRow()}<div class="wl" style="margin-top:16px">${W.map(x => `<button data-w="${x}">${pic(WI[x].pic)}<span class="jp">${x}</span>${esc(WI[x].tr[li()])}</button>`).join('')}</div></section>${mine.length ? `<div class="sec"><h2>${t('mine')}</h2></div><div class="posts">${mine.map(poster).join('')}</div>` : ''}`;
+    inkBind(); app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { studio(b.dataset.w); window.scrollTo(0, 0); }); return;
+  }
+  const ink = S.ink;
+  app.innerHTML = `<div class="act"><section class="box card"><h2>${esc(WI[w].tr[li()])}</h2><div class="row mid"><span style="width:56px;height:56px">${pic(WI[w].pic)}</span>${spk(w, 1)}<div class="slots">${[...w].map(c => `<span class="g">${c}</span>`).join('')}</div></div>${pad}<div class="row mid" style="margin-top:auto"><button class="btn alt" id="a">${t('show')}</button><button class="btn alt" id="b">${t('other')}</button></div></section><div id="fb">${konSay('ok', t('writeT'))}</div></div>`;
+  say(w); const T = writer(w, {miss: () => $('#fb').innerHTML = konSay('ok', t('st')), done: art => {
+    delete S.art[w]; S.art[w] = {i: ink, s: art}; const K = Object.keys(S.art); if (K.length > 60) delete S.art[K[0]]; spent(); save(); chime(); setTimeout(() => say(w), 300);
+    app.innerHTML = `<div class="act"><section class="box card" style="justify-content:center;gap:18px"><div class="posts one">${poster(w)}</div><h2>${t('kept')}</h2><button class="btn" id="b">${t('other')}</button><button class="btn alt" id="h">${t('home')}</button></section></div>`; $('#b').onclick = () => studio(); $('#h').onclick = () => go('home', home);
+  }}); $('#a').onclick = () => T.demo(); $('#b').onclick = () => studio();
+}
+
 // album: chart, words, pages, parents
 let tab = 0;
 function album() {
@@ -291,22 +334,22 @@ function album() {
   let body = '';
   if (tab === 0) {
     body = `<div class="kt">${KANA_ROWS.slice(0, 7).flat().map(k => cell(k[0])).join('')}${cell('や')}${gap}${cell('ゆ')}${gap}${cell('よ')}${KANA_ROWS[8].map(k => cell(k[0])).join('')}${cell('わ')}${gap}${cell('を')}${gap}${cell('ん')}</div>`;
-    if (stg(10)[0]) body += `<h3 style="margin:18px 0 8px">${t('dak')}</h3><div class="kt">${EXTRA_KANA.map((r, i) => [...r].map((k, j) => `<button data-say="${k}">${k}<small>${EXTRA_ROMAJI[i].split(' ')[j]}</small></button>`).join('')).join('')}</div>`;
+    if (stg(10)[0]) body += `<h3 style="margin:18px 0 8px">${t('dak')}</h3><div class="kt">${EXTRA_KANA.map((r, i) => [...r].map((k, j) => `<button data-say="l:${k}">${k}<small>${EXTRA_ROMAJI[i].split(' ')[j]}</small></button>`).join('')).join('')}</div>`;
   } else if (tab === 1) { const w = WORD_ROWS.filter((_, c) => stg(c)[0]).flat(); body = w.length ? wordList(w) : `<p>${t('nowords')}</p>`; }
   else { const a = PAGES.map((p, c) => stg(c)[2] ? `<h3 style="margin:18px 0 8px">${c + 1}. ${esc(p.t[li()])}</h3><div class="manga">${p.p.map((q, j) => panel(q, j, '', q.b[0]).replace('<div', `<div data-say="${'m:' + q.b[0]}" role="button" tabindex="0" title="${esc(q.b[2 + li()])}"`)).join('')}</div>` : '').join(''); body = a || `<p>${t('nomanga')}</p>`; }
   const hard = Object.keys(S.k).filter(k => S.k[k].bad > 0 && S.k[k].b < 3).sort((a, b) => S.k[b].bad / S.k[b].n - S.k[a].bad / S.k[a].n).slice(0, 8);
   app.innerHTML = `<div class="row" style="margin-bottom:12px">${T.map((x, i) => `<button class="small" data-t="${i}" aria-pressed="${i === tab}">${t(x)}</button>`).join('')}</div><section class="box" style="max-width:680px">${body}</section>
   <details class="box" style="max-width:680px"><summary>${t('par')}</summary><div class="in"><div class="stat"><span><b>${Object.keys(S.k).filter(k => S.k[k].b >= 3).length} / 51</b>${t('lk')}</span><span><b>${Object.values(S.days).filter(x => x > 20).length}</b>${t('ld')}</span><span><b>${Math.round(Object.values(S.days).reduce((a, b) => a + b, 0) / 60)}</b>${t('lm')}</span></div>${hard.length ? `<p>${t('hard')} : <span class="jp" style="font-size:22px">${hard.join(' ')}</span></p>` : ''}<div class="row"><button class="small" id="ed">${t('edit')}</button><button class="small" id="al" aria-pressed="${!!S.all}">${t('all')}</button><button class="small" id="rs">${t('reset')}</button></div>
-  <p class="cred">${li() ? 'Порядок черт' : 'Ordre des traits'} : <a href="https://kanjivg.tagaini.net">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. ${li() ? 'Голос' : 'Voix'} : Open JTalk, « Mei », MMDAgent, Nagoya Institute of Technology, CC BY 3.0. ${li() ? 'Картинки слов' : 'Images des mots'} : Fluent Emoji, Microsoft, MIT. ${li() ? 'Шрифты' : 'Polices'} : Klee One, RocknRoll One, Nunito, OFL.</p></div></details>`;
+  <p class="cred">${li() ? 'Порядок черт' : 'Ordre des traits'} : <a href="https://kanjivg.tagaini.net">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. ${li() ? 'Голос' : 'Voix'} : VOICEVOX:四国めたん. ${li() ? 'Картинки слов' : 'Images des mots'} : Fluent Emoji, Microsoft, MIT. ${li() ? 'Шрифты' : 'Polices'} : Klee One, RocknRoll One, Nunito, OFL.</p></div></details>`;
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = +b.dataset.t; album(); });
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => kanaCard(b.dataset.k));
   $('#ed').onclick = setup; $('#al').onclick = () => { S.all = S.all ? 0 : 1; save(); album(); $('details').open = true; };
-  $('#rs').onclick = () => { dlg.innerHTML = `<h2>${t('sure')}</h2><div class="row mid" style="margin-top:16px"><button class="btn alt" id="x">${t('no')}</button><button class="btn" id="y">${t('yes')}</button></div>`; $('#x').onclick = () => dlg.close(); $('#y').onclick = () => { S.ch = {}; S.k = {}; S.days = {}; S.round = null; S.all = 0; save(); dlg.close(); go('home', home); }; dlg.showModal(); };
+  $('#rs').onclick = () => { dlg.innerHTML = `<h2>${t('sure')}</h2><div class="row mid" style="margin-top:16px"><button class="btn alt" id="x">${t('no')}</button><button class="btn" id="y">${t('yes')}</button></div>`; $('#x').onclick = () => dlg.close(); $('#y').onclick = () => { S.ch = {}; S.k = {}; S.days = {}; S.art = {}; S.round = null; S.all = 0; save(); dlg.close(); go('home', home); }; dlg.showModal(); };
 }
 function kanaCard(k) {
   const K = KI[k];
   dlg.innerHTML = `<div class="duo">${pad}<div class="row mid">${spk(k, 1)}<h2 style="font-size:32px">${rom(k)}</h2><span class="dim">${t('says')} « ${esc(K.say[li()])} »</span></div><p class="hint">${esc(K.hint[li()])}</p><div class="row mid"><button class="small" id="a">${t('show')}</button><button class="small" id="w">${t('write')}</button><button class="small" id="x">${t('close')}</button></div></div>`;
-  dlg.showModal(); animate($('#pad'), k); say(k); $('#a').onclick = () => { $('#pad').onpointerdown = null; animate($('#pad'), k); }; $('#w').onclick = () => tracer($('#pad'), k, {done: () => { chime(); say(k); }}); $('#x').onclick = () => dlg.close();
+  dlg.showModal(); animate($('#pad'), k); say(k); $('#a').onclick = () => { $('#pad').onpointerdown = null; animate($('#pad'), k); }; $('#w').onclick = () => tracer($('#pad'), k, {done: () => { chime(); say('l:' + k); }}); $('#x').onclick = () => dlg.close();
 }
 document.documentElement.style.setProperty('--hair', S.hair); document.documentElement.lang = S.lang; header();
 if (!S.name) setup(); else if (location.hash === '#album') { view = 'album'; header(); album(); } else home();

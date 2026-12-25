@@ -60,7 +60,7 @@ const WORD_ROWS = [
 [["すし","寿司","sushi","суши","Sushi"],["かさ","傘","parapluie","зонт","Umbrella"],["いす","椅子","chaise","стул","Chair"],["あさ","朝","matin","утро","Sunrise"],["うし","牛","vache","корова","Cow face"],["おいしい","美味しい","délicieux","вкусно","Face savoring food"],["すき","好き","j'aime","нравится","Smiling face with heart-eyes"],["せかい","世界","monde","мир","Globe showing asia-australia"],["うそ","嘘","mensonge","враньё","Lying face"]],
 [["て","手","main","рука","Hand with fingers splayed"],["くつ","靴","chaussure","ботинок","Running shoe"],["つき","月","lune","луна","Crescent moon"],["たこ","タコ","pieuvre","осьминог","Octopus"],["うた","歌","chanson","песня","Musical notes"],["とけい","時計","horloge","часы","Alarm clock"],["いち","一","un (1)","один","Keycap 1"],["たすけて","助けて","au secours","помогите","Ring buoy"]],
 [["ねこ","猫","chat","кошка","Cat face"],["いぬ","犬","chien","собака","Dog face"],["さかな","魚","poisson","рыба","Fish"],["きつね","狐","renard","лиса","Fox"],["なに","何","quoi","что","Red question mark"],["なつ","夏","été","лето","Beach with umbrella"],["にく","肉","viande","мясо","Meat on bone"],["きのこ","キノコ","champignon","гриб","Mushroom"]],
-[["はな","花","fleur","цветок","Tulip"],["ほし","星","étoile","звезда","Star"],["ふね","船","bateau","корабль","Sailboat"],["ひ","火","feu","огонь","Fire"],["はい","はい","oui","да","Check mark button"],["へいき","平気","ça va","всё в порядке","Smiling face with sunglasses"]],
+[["はな","花","fleur","цветок","Tulip"],["ほし","星","étoile","звезда","Star"],["ふね","船","bateau","корабль","Sailboat"],["ひ","火","feu","огонь","Fire"],["ひと","人","personne","человек","Bust in silhouette"],["はい","はい","oui","да","Check mark button"],["へいき","平気","ça va","всё в порядке","Smiling face with sunglasses"]],
 [["みみ","耳","oreille","ухо","Ear"],["うみ","海","mer","море","Water wave"],["あめ","雨","pluie","дождь","Cloud with rain"],["むし","虫","insecte","жук","Lady beetle"],["もも","桃","pêche","персик","Peach"],["め","目","œil","глаз","Eye"],["まち","町","ville","город","Cityscape"],["なまえ","名前","nom","имя","Name badge"]],
 [["ゆき","雪","neige","снег","Snowflake"],["やま","山","montagne","гора","Snow-capped mountain"],["ゆめ","夢","rêve","сон, мечта","Thought balloon"],["つよい","強い","fort","сильный","Flexed biceps"],["おはよう","おはよう","bonjour (le matin)","доброе утро","Sun with face"],["おやすみ","おやすみ","bonne nuit","спокойной ночи","Sleeping face"]],
 [["とり","鳥","oiseau","птица","Bird"],["さくら","桜","fleur de cerisier","сакура","Cherry blossom"],["そら","空","ciel","небо","Sun behind cloud"],["よる","夜","nuit","ночь","Night with stars"],["くるま","車","voiture","машина","Automobile"],["しろ","城","château","замок","Japanese castle"],["きれい","綺麗","joli","красиво","Sparkles"],["さようなら","さようなら","au revoir","до свидания","Waving hand"]],
@@ -125,3 +125,9 @@ const PAGES = [
   {s:"hug",c:["Kon saute dans ses bras.","Кон прыгает в объятия."],b:["ともだち！","友達！","Amis !","Друзья!",76,28,96,66],q:["かばん！","だめ！"]},
   {w:1,s:"end",c:["Le manga est de nouveau plein de mots. Et maintenant, {n} sait les lire. Fin !","Манга снова полна слов. И теперь {n} умеет их читать. Конец!"],b:["おやすみ、こん。","おやすみ、コン。","Bonne nuit, Kon.","Спокойной ночи, Кон.",205,42,168,76]}]}
 ];
+// the word that follows each sign when it is spoken: "ka... kasa". Only signs already taught
+const ANCHOR = {};
+KANA_ROWS.forEach((r, c) => r.forEach(([k]) => {
+  const w = [...WORD_ROWS[c], ...WORD_ROWS.slice(0, c).reverse().flat()].map(x => x[0]).filter(x => x.length > 1);
+  ANCHOR[k] = w.find(x => x[0] === k) || w.find(x => x.includes(k));
+}));

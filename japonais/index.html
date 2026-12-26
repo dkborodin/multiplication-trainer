@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Le livre de Kon</title>
-<meta name="claude:search" content="A manga-style Japanese learning game for children who are complete beginners, in French or Russian. The player learns the hiragana letters five at a time with sound, memory hints and finger tracing, plays short quizzes, then reads a page of an illustrated manga about a girl and a small white fox. Pastel blue comic panels, speech bubbles, a kana chart, picture words and spaced repetition, a bit like Duolingo inside a comic book.">
+<meta name="claude:search" content="A manga-style Japanese learning game for children who are complete beginners, in French or Russian. The player learns the hiragana letters five at a time with sound, memory hints and finger tracing, plays short quizzes, then reads a page of an illustrated manga about a girl and a small white fox. The player can also say words aloud and get stars and corrections. Pastel blue comic panels, speech bubbles, a kana chart, picture words and spaced repetition, a bit like Duolingo inside a comic book.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a9d3fb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -103,6 +103,13 @@ main{max-width:980px;margin:0 auto;padding:16px 16px 48px}
 .sw.ink{width:44px;height:44px}
 .posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}.posts.one{grid-template-columns:minmax(0,300px);justify-content:center}
 .post{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:12px;display:grid;justify-items:center;gap:6px;text-align:center}.post span{width:56px;height:56px}.post div{display:flex;justify-content:center;width:100%}.post div svg{flex:0 1 84px;height:auto}
+.grow{flex:1 1 130px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding-inline:12px}.mic{width:26px;height:26px;flex:none}
+.por{border-bottom:3px solid var(--ink);background:#cfe6ff}.por svg{display:block;width:100%;height:clamp(220px,44vw,300px)}
+.sty{width:84px;height:84px;padding:0;overflow:hidden;background:#fff;border:3px solid var(--ink);border-radius:10px}.sty svg{display:block;width:100%}.sty[aria-pressed=true]{outline:4px solid var(--red);outline-offset:1px}
+.stars{display:inline-flex}.wl .stars svg{width:20px;height:20px}
+.say3 .tile{width:54px;height:58px;font-size:32px}.tile.yes{background:var(--okbg)}.tile.no{background:#ffe1e6;color:#b3203f}
+.micb{background:var(--red)}.micb .mic{width:46px;height:46px}.micb.live{animation:pu 1s infinite}.micb:disabled:not(.live){opacity:.4}@keyframes pu{50%{box-shadow:0 0 0 14px #e23f6040}}
+.rep{display:grid;gap:8px;min-height:60px}
 /* manga */
 .manga{direction:rtl;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#fff;border:3px solid var(--ink);padding:10px}
 .pn{direction:ltr;border:3px solid var(--ink);display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff;padding:0;text-align:start}
@@ -134,7 +141,7 @@ details{margin-top:24px}summary{cursor:pointer;min-height:32px;font-weight:800}
 details .in{display:grid;gap:12px;margin-top:10px}
 .stat{display:flex;flex-wrap:wrap;gap:8px 28px}.stat b{font:400 26px Rock;display:block}
 .cred{font-size:13px;font-weight:500;color:var(--soft)}.cred a{color:inherit}
-@media(min-width:760px){.hero{display:grid;grid-template-columns:1.45fr 1fr}.hero>svg{border-bottom:0;border-right:3px solid var(--ink);height:100%}.hero .go{align-content:center}.steps{grid-template-columns:1fr}.pn p{font-size:15px}main{padding-top:24px}}
+@media(min-width:760px){.por{border-bottom:0;border-right:3px solid var(--ink)}.por svg{height:100%}.hero{display:grid;grid-template-columns:1.45fr 1fr}.hero>svg{border-bottom:0;border-right:3px solid var(--ink);height:100%}.hero .go{align-content:center}.steps{grid-template-columns:1fr}.pn p{font-size:15px}main{padding-top:24px}}
 @media(max-width:420px){header{padding-inline:10px;gap:6px}header h1{font-size:18px}.card{padding:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -143,11 +150,13 @@ details .in{display:grid;gap:12px;margin-top:10px}
 <header><h1 id="ttl">Le livre de Kon</h1><div class="row" id="tools" style="flex-wrap:nowrap;gap:6px"></div></header>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
-<script src="data.js?v=3"></script>
-<script src="strokes.js?v=3"></script>
-<script src="pics.js?v=3"></script>
-<script src="audio.js?v=3"></script>
-<script src="art.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=2"></script>
+<script src="strokes.js?v=2"></script>
+<script src="pics.js?v=2"></script>
+<script src="audio.js?v=2"></script>
+<script src="art.js?v=2"></script>
+<script src="readings.js?v=4"></script>
+<script src="speech.js?v=4"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

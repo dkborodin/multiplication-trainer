@@ -3,7 +3,7 @@ document.body.insertAdjacentHTML('afterbegin', DEFS);
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const KEY = 'kon-hiragana-v1';
-let S = {name: '', hair: '#5b3a2e', lang: 'fr', snd: 1, ch: {}, k: {}, days: {}, art: {}, ink: 0, all: 0, round: null};
+let S = {style: 0, eye: '#4a7fe0', sp: {}, mic: 0, name: '', hair: '#5b3a2e', lang: 'fr', snd: 1, ch: {}, k: {}, days: {}, art: {}, ink: 0, all: 0, round: null};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
@@ -29,6 +29,14 @@ const TXT = {
   par: ['Pour les parents', 'Для родителей'], lk: ['signes bien connus', 'знаков знает хорошо'], ld: ['jours de jeu', 'дней занятий'], lm: ['minutes en tout', 'минут всего'], hard: ['Signes difficiles', 'Трудные знаки'],
   all: ['Ouvrir toutes les pages', 'Открыть все страницы'], reset: ['Tout effacer', 'Стереть всё'], sure: ['Effacer toute la progression ?', 'Стереть весь прогресс?'], yes: ['Oui, effacer', 'Да, стереть'], no: ['Annuler', 'Отмена'], studio: ['Atelier', 'Мастерская'], studioT: ['Choisis une encre et un mot, puis écris-le. Kon garde tes dessins.', 'Выбери чернила и слово, потом напиши его. Кон сохранит твои рисунки.'], mine: ['Mes dessins', 'Мои рисунки'], kept: ['Kon adore ! Ton dessin est gardé.', 'Кон в восторге! Рисунок сохранён.'], other: ['Un autre mot', 'Другое слово'], ink: ['Encre', 'Чернила'],
   qd: ['Écoute, puis dessine le signe', 'Послушай и нарисуй знак'], qv: ['Dessine le mot « {x} »', 'Нарисуй слово «{x}»'],
+speak: ['Parler', 'Говорить'], speakT: ['Dis un mot en japonais. Kon t\'écoute et te donne des étoiles.', 'Скажи слово по-японски. Кон послушает и даст звёзды.'],
+  tapmic: ['Écoute le mot, puis touche le micro et répète.', 'Послушай слово, нажми на микрофон и повтори.'], mic: ['Parler dans le micro', 'Говорить в микрофон'], hearing: ['Je t\'écoute…', 'Слушаю…'], think: ['Kon réfléchit…', 'Кон думает…'],
+  g3: ['Parfait ! Kon a tout compris.', 'Отлично! Кон всё понял.'], g2: ['Presque ! Il manque un tout petit détail.', 'Почти! Не хватает самой мелочи.'], g2b: ['Kon a compris ! Redis-le encore plus clairement pour la 3e étoile.', 'Кон понял! Скажи ещё чётче, и будет третья звезда.'], g1: ['Bon début ! Regarde les signes en rouge.', 'Хорошее начало! Посмотри на красные знаки.'], g0: ['Kon a entendu autre chose. Écoute le mot et réessaie.', 'Кон услышал что-то другое. Послушай слово и попробуй ещё.'],
+  heard: ['Kon a entendu', 'Кон услышал'], more: ['Tu as ajouté un son en trop.', 'Здесь есть лишний звук.'], tapred: ['Touche un signe rouge pour l\'écouter.', 'Нажми на красный знак, чтобы его послушать.'],
+  cmp: ['Entendre ma voix', 'Послушать себя'], recs: ['Parle maintenant…', 'Говори…'], cmpT: ['D\'abord le modèle, puis toi.', 'Сначала образец, потом ты.'],
+  askT: ['Un mot pour tes parents', 'Записка для родителей'], ask: ['Pour noter la prononciation, le jeu utilise la reconnaissance vocale du navigateur. La voix est envoyée à son éditeur (Google pour Chrome, Apple pour Safari), seulement quand on touche le micro. Le jeu ne garde aucun enregistrement.', 'Чтобы оценить произношение, игра использует распознавание речи браузера. Голос отправляется его разработчику (Google для Chrome, Apple для Safari), только когда нажат микрофон. Сама игра записи не хранит.'], agree: ['D\'accord', 'Хорошо'],
+  e_perm: ['Le micro est bloqué. Autorise-le dans les réglages du navigateur pour ce site.', 'Микрофон заблокирован. Разреши его для этого сайта в настройках браузера.'], e_none: ['Kon n\'a rien entendu. Approche-toi et parle un peu plus fort.', 'Кон ничего не услышал. Подойди ближе и скажи погромче.'], e_net: ['La reconnaissance vocale a besoin d\'internet. Réessaie plus tard.', 'Распознаванию речи нужен интернет. Попробуй позже.'], e_sup: ['Ce navigateur ne sait pas noter la voix. Ouvre le jeu dans Chrome ou Safari. Tu peux quand même t\'écouter.', 'Этот браузер не умеет оценивать голос. Открой игру в Chrome или Safari. Но послушать себя можно.'],
+  me: ['Mon héroïne', 'Моя героиня'], style: ['Sa coiffure', 'Причёска'], eyes: ['Ses yeux', 'Глаза'], ready: ['C\'est parti !', 'Готово!'],
   close: ['Fermer', 'Закрыть'],
   edit: ['Prénom et cheveux', 'Имя и волосы'], sndOn: ['Son activé', 'Звук включён'], sndOff: ['Son coupé', 'Звук выключен'], listen: ['Écouter', 'Слушать'],
   st: ['Commence au point rouge et suis la flèche.', 'Начни с красной точки и веди по стрелке.']
@@ -50,8 +58,10 @@ WORD_ROWS.forEach((r, c) => r.forEach(w => WI[w[0]] = {k: w[0], tr: [w[2], w[3]]
 const rom = k => k === 'を' ? 'o (wo)' : KI[k].rom;
 const pic = n => `<svg viewBox="0 0 32 32" aria-hidden="true">${PICS[n]}</svg>`;
 const SPK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9Z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9q2.500 3 0 6M18.500 6.500q5 5.500 0 11" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const MIC = `<svg viewBox="0 0 24 24" class="mic" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff" stroke="${INK}" stroke-width="1.8"/><path d="M5 11.5c0 9 14 9 14 0M12 18.5V22M8.5 22h7" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const MUTE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9Z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/></svg>`;
 
+const dress = () => { const c = document.documentElement.style; c.setProperty('--hair', S.hair); c.setProperty('--eye', S.eye); HERO.style = S.style; };
 // sound
 const player = new Audio();
 let ac;
@@ -160,7 +170,7 @@ const pad = `<svg class="pad" id="pad" viewBox="0 0 109 109" aria-label="kana"><
 
 // screens
 let view = 'home', timer;
-function go(v, f) { clearTimeout(timer); spent(); view = v; document.documentElement.lang = S.lang; document.documentElement.style.setProperty('--hair', S.hair); header(); f(); window.scrollTo(0, 0); const h = '#' + v; if (location.hash !== h) history.pushState(null, '', h); }
+function go(v, f) { clearTimeout(timer); if (hearing) try { hearing.abort(); } catch {} spent(); view = v; document.documentElement.lang = S.lang; dress(); header(); f(); window.scrollTo(0, 0); const h = '#' + v; if (location.hash !== h) history.pushState(null, '', h); }
 window.addEventListener('popstate', () => { if (!S.name) return; const h = location.hash.slice(1); if (h === 'album') go('album', album); else if (view !== 'home') { view = 'home'; clearTimeout(timer); header(); home(); } });
 function header() {
   $('#ttl').textContent = document.title = t('title');
@@ -173,12 +183,19 @@ let again = null; // redraws the current activity after a language change
 function redraw() { document.documentElement.lang = S.lang; header(); if (!S.name) return setup(); if (view === 'home') home(); else if (view === 'album') album(); else if (again) again(); }
 
 const HAIR = ['#5b3a2e', '#2b2b45', '#e0a84a', '#c4572f', '#f08bb0', '#6b8fe8'];
+const EYES = ['#4a7fe0', '#3fa06a', '#9a6238', '#8a5fd0', '#d6517f'];
 function setup() {
-  app.innerHTML = `<section class="box hero"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">${SCENES.book()}</svg><div class="go"><h2>${t('hello')}</h2><p>${t('intro')}</p>
-  <label for="nm"><b>${t('yourname')}</b></label><input type="text" id="nm" maxlength="14" autocomplete="off" value="${esc(S.name || S.draft || '')}"><b>${t('hair')}</b><div class="row">${HAIR.map((h, i) => `<button class="sw" data-h="${h}" style="background:${h}" aria-label="${i + 1}" aria-pressed="${h === S.hair}"></button>`).join('')}</div><button class="btn" id="ok">${t('start')}</button></div></section>`;
+  dress(); const first = !S.name, portrait = () => `<svg viewBox="-75 -50 150 118" preserveAspectRatio="xMidYMin slice">${`<rect x="-150" y="-60" width="300" height="200" fill="#cfe6ff"/><rect x="-150" y="-60" width="300" height="200" fill="url(#tone)" opacity=".5"/>`}${girl('ok')}</svg>`;
+  app.innerHTML = `<section class="box hero"><div class="por" id="por">${portrait()}</div><div class="go"><h2>${first ? t('hello') : t('me')}</h2>${first ? `<p>${t('intro')}</p>` : ''}
+  <label for="nm"><b>${t('yourname')}</b></label><input type="text" id="nm" maxlength="14" autocomplete="off" value="${esc(S.name || S.draft || '')}">
+  <b>${t('style')}</b><div class="row">${[0, 1, 2].map(i => { HERO.style = i; const g = `<button class="sty" data-st="${i}" aria-label="${t('style')} ${i + 1}" aria-pressed="${i === S.style}"><svg viewBox="-50 -48 100 100">${girl('ok')}</svg></button>`; HERO.style = S.style; return g; }).join('')}</div>
+  <b>${t('hair')}</b><div class="row" style="gap:6px">${HAIR.map((h, i) => `<button class="sw ink" data-h="${h}" style="background:${h}" aria-label="${t('hair')} ${i + 1}" aria-pressed="${h === S.hair}"></button>`).join('')}</div>
+  <b>${t('eyes')}</b><div class="row" style="gap:6px">${EYES.map((h, i) => `<button class="sw ink" data-e="${h}" style="background:${h}" aria-label="${t('eyes')} ${i + 1}" aria-pressed="${h === S.eye}"></button>`).join('')}</div>
+  <button class="btn" id="ok">${first ? t('start') : t('ready')}</button></div></section>`;
   $('#nm').oninput = e => S.draft = e.target.value;
-  app.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.hair = b.dataset.h; document.documentElement.style.setProperty('--hair', S.hair); app.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  $('#ok').onclick = () => { S.name = $('#nm').value.trim() || (li() ? 'Хана' : 'Hana'); delete S.draft; save(); go('home', home); };
+  const group = (attr, set) => app.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { set(b.dataset[attr]); dress(); $('#por').innerHTML = portrait(); app.querySelectorAll(`[data-${attr}]`).forEach(x => x.setAttribute('aria-pressed', x === b)); if (!first) save(); });
+  group('st', v => S.style = +v); group('h', v => S.hair = v); group('e', v => S.eye = v);
+  $('#ok').onclick = () => { S.name = $('#nm').value.trim() || S.name || (li() ? 'Хана' : 'Hana'); delete S.draft; save(); go('home', home); };
 }
 const fill = s => esc(s).replace(/\{n\}/g, esc(S.name));
 
@@ -193,13 +210,13 @@ function home() {
     box = `<h2>${t('page')} ${c + 1} : ${esc(PAGES[c].t[li()])}</h2><p class="jp" style="font-size:30px;letter-spacing:.12em">${KANA_ROWS[c].map(k => k[0]).join('')}</p><div class="steps">${[0, 1, 2].map(i => `<button data-c="${c}" data-s="${i}" class="${s[i] ? 'done' : i === n ? 'now' : ''}" ${i > n && !S.all ? 'disabled' : ''}>${t('s' + i)}</button>`).join('')}</div><button class="btn" data-c="${c}" data-s="${n}">${t('cont')}</button>`;
   } else box = `<h2>${t('fin')}</h2><p>${t('finT')}</p><button class="btn" id="rev2">${t('review')}</button>`;
   const rev = c >= 0 && d.length >= 5 && learned().length > 5 ? `<section class="box row" style="margin-top:12px;justify-content:space-between"><p style="flex:1 1 200px">${t('reviewT')}</p><button class="btn alt" id="rev">${t('review')}</button></section>` : '';
-  const atl = learned().length ? `<section class="box row" style="margin-top:12px;justify-content:space-between"><p style="flex:1 1 200px">${t('studioT')}</p><button class="btn alt" id="atl">${t('studio')}</button></section>` : '';
+  const atl = `<section class="box row" style="margin-top:12px">${learned().length ? `<button class="btn alt grow" id="spk">${MIC} ${t('speak')}</button><button class="btn alt grow" id="atl">${t('studio')}</button>` : ''}<button class="btn alt grow" id="me">${t('me')}</button></section>`;
   app.innerHTML = `<section class="box hero">${hero}<div class="go">${box}</div></section>${rev}${atl}<div class="sec"><h2>${t('pages')}</h2></div><div class="chs">${PAGES.map((p, i) => open(i)
     ? `<button class="ch" data-open="${i}"><span class="pic">${stg(i)[2] ? `<svg viewBox="0 0 300 150">${SCENES[p.p[0].s]()}</svg>` : `<span class="jp" style="font-size:40px">${KANA_ROWS[i][0][0]}</span>`}</span><b>${i + 1}. ${esc(p.t[li()])}</b><span class="jp">${KANA_ROWS[i].map(k => k[0]).join('')}</span></button>`
     : `<div class="ch lock"><span class="pic"><span>？</span></span><b>${t('page')} ${i + 1}</b><span class="jp">${KANA_ROWS[i].map(k => k[0]).join('')}</span></div>`).join('')}</div>`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => stage(+b.dataset.c, +b.dataset.s));
   app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => chapter(+b.dataset.open));
-  const r = $('#rev') || $('#rev2'); if (r) r.onclick = review; if ($('#atl')) $('#atl').onclick = () => go('atelier', () => studio());
+  const r = $('#rev') || $('#rev2'); if (r) r.onclick = review; $('#me').onclick = () => go('heroine', () => { again = setup; setup(); }); if ($('#spk')) $('#spk').onclick = () => go('parler', () => speak()); if ($('#atl')) $('#atl').onclick = () => go('atelier', () => studio());
 }
 function chapter(c) {
   const s = stg(c); let n = s.indexOf(0); if (n < 0) n = 3;
@@ -240,6 +257,7 @@ function newRound(c) {
   shuffle(cur).forEach((k, i) => q.push([k === 'を' ? 'r' : 'rdrdt'[i % 5], k]));
   old.forEach((k, i) => q.push([i % 2 && k !== 'を' ? 's' : 'r', k]));
   q.push(['p', ws[0]], ['b', long.find(w => w !== ws[0])], ['w', ws.find((w, i) => i && w !== long.find(x => x !== ws[0]))], ['v', long.filter(w => w.length <= 3 && w !== ws[0])[0] || long[0]]);
+  if (S.mic && Rec) q.push(['o', long[0]]);
   return S.round = {c, q, i: 0, max: q.length};
 }
 function review() {
@@ -272,6 +290,10 @@ function quiz(R) {
   else if (m === 'r') { frame(t('qr'), `<div class="kana">${k}</div>`, choices([k, ...distract(k, 3, poolK)], rom, '')); bind(); }
   else if (m === 'p') { frame(t('qp', WI[k].tr[L]), `<span class="pict">${pic(WI[k].pic)}</span>`, choices([k, ...others()], o => o, 'jp')); bind(); }
   else if (m === 'w') { frame(t('qw'), `<div class="word">${k}</div>${spk(k, 1)}`, choices([k, ...others()], o => pic(WI[o].pic) + esc(WI[o].tr[L]), 'pc')); bind(); }
+  else if (m === 'o') {
+    app.innerHTML = `<div class="act">${bar(R.i / R.q.length)}<section class="box card" id="sp"></section><button class="btn alt" id="n">${t('skip')}</button></div>`;
+    $('#n').onclick = next; speakBox($('#sp'), k, () => { $('#n').textContent = t('next'); $('#n').className = 'btn'; });
+  }
   else if (m === 'v') {
     frame(t('qv', WI[k].tr[L]), `<div class="row mid"><span style="width:56px;height:56px">${pic(WI[k].pic)}</span>${spk(k, 1)}<div class="slots">${[...k].map(c => `<span class="g">${c}</span>`).join('')}</div></div>${pad}`, `<div class="row mid" style="margin-top:auto"><button class="btn alt" id="a">${t('show')}</button></div>`);
     const T = writer(k, {miss: () => $('#fb').innerHTML = konSay('ok', t('st')), done: () => win()}); $('#a').onclick = () => T.demo();
@@ -309,6 +331,75 @@ function done(c, i) {
   if (n) $('#n').onclick = () => stage(...n); $('#h').onclick = () => go('home', home);
 }
 
+// speaking: hear the word, repeat it, get stars and a correction
+const STAR = f => `<svg viewBox="-12 -12 24 24" width="30" height="30">${star(0, 0, 10, f ? '#ffd45e' : '#e6eefa', 1.6)}</svg>`;
+const stars = n => `<span class="stars" role="img" aria-label="${n} / 3">${[1, 2, 3].map(i => STAR(i <= n)).join('')}</span>`;
+// how to fix a sound, by sign
+const FIX = [
+  ['らりるれろ', 'Le r japonais est très léger : la langue touche une fois derrière les dents, entre « r » et « l ».', 'Японское «р» очень лёгкое: язык один раз касается нёба, между «р» и «л».'],
+  ['う', 'Un « ou » tout court, sans avancer les lèvres.', 'Короткое «у», губы не вытягивай.'],
+  ['くすぬむゆ', 'La voyelle est un « ou » très court, presque avalé.', 'Гласная это очень короткое «у», почти проглоченное.'],
+  ['つ', 'Dis « ts » comme dans « tsunami », puis un petit « ou ».', 'Скажи «ц», как в «цунами», и короткое «у».'],
+  ['ち', 'Dis « tchi », comme dans « atchi ».', 'Скажи мягко, между «ти» и «чи».'],
+  ['し', 'Dis « chi » tout doucement, en souriant.', 'Скажи мягкое «си» с улыбкой, почти «щи».'],
+  ['はへほ', 'On entend le souffle : fais de la buée sur une vitre.', 'Слышен выдох: подыши на стекло.'],
+  ['ひ', 'Souffle un « hi » léger, comme un petit rire.', 'Лёгкое «хи», как смешок.'],
+  ['ふ', 'Souffle doucement comme sur une bougie : « fou ».', 'Подуй, как на свечку: «фу».'],
+  ['ん', 'Ferme le mot par un « n » qui dure un temps entier.', 'Тяни «н» целый такт.'],
+  ['えけせてねめれ', 'La voyelle est un « é » bien clair, jamais un « e » muet.', 'Гласная чёткая: «э».'],
+  ['い', 'Le « i » compte pour un temps entier. Ne le saute pas.', '«И» длится целый такт, не пропускай его.'],
+  ['ざ', 'Dis « dza » avec un tout petit « d » au début.', 'Скажи «дза».']
+];
+FIX.forEach(f => { f[1] = nb(f[1]); });
+const fixFor = k => (FIX.find(f => f[0].includes(k)) || [])[1 + li()] || `« ${esc(KI[k].say[li()])} »`;
+function speakBox(el, w, got) {
+  const word = WI[w]; let res = null, busy = false, msg = '';
+  const tiles = () => `<div class="slots say3">${[...w].map((c, i) => `<button class="tile ${res ? res.ok[i] ? 'yes' : 'no' : ''}" data-say="l:${c}">${c}</button>`).join('')}</div>`;
+  const report = () => {
+    if (!res) return '';
+    const miss = [...new Set([...w].filter((c, i) => !res.ok[i]))].filter(c => KI[c]).slice(0, 2), allok = !miss.length;
+    const line = res.stars === 3 ? t('g3') : res.stars === 2 ? (allok && !res.extra ? t('g2b') : t('g2')) : t('g' + res.stars);
+    return `<p style="font-size:19px"><b>${line}</b></p>${res.stars < 3 && !allok || res.extra ? `<p class="dim">${t('heard')} : <span class="jp" style="font-size:20px;color:var(--ink)">${esc(res.heard)}</span></p>` : ''}${res.stars && miss.length ? `<div class="hint">${miss.map(c => `<p><span class="jp" style="font-size:22px;color:var(--red)">${c}</span> : ${fixFor(c)}</p>`).join('')}</div><p class="dim">${t('tapred')}</p>` : ''}${res.extra && res.stars && res.stars < 3 ? `<p class="dim">${t('more')}</p>` : ''}`;
+  };
+  function draw() {
+    el.innerHTML = `<h2>${esc(word.tr[li()])}</h2><div class="row mid"><span style="width:72px;height:72px">${pic(word.pic)}</span>${spk(w, 1)}${stars(res ? res.stars : 0)}</div>${tiles()}
+    <button class="play micb${busy ? ' live' : ''}" id="mic" aria-label="${t('mic')}" ${busy || !Rec ? 'disabled' : ''}>${MIC}</button><div aria-live="polite" class="rep">${msg ? `<p>${msg}</p>` : res ? report() : `<p>${Rec ? t('tapmic') : t('e_sup')}</p>`}</div>${canRecord && (res || !Rec) ? `<button class="small" id="cmp" style="align-self:center" ${busy ? 'disabled' : ''}>${t('cmp')}</button>` : ''}`;
+    $('#mic').onclick = () => consent(hear); if ($('#cmp')) $('#cmp').onclick = () => consent(compare);
+  }
+  const alive = () => el.isConnected;
+  async function hear() {
+    player.pause(); busy = true; msg = t('hearing'); draw();
+    try { const r = await listen(); if (!alive()) return; res = grade(w, r); msg = ''; S.sp[w] = Math.max(S.sp[w] || 0, res.stars); spent(); save(); if (res.stars === 3) chime(); got && got(res.stars); }
+    catch (e) { if (!alive()) return; msg = e === 'not-allowed' || e === 'service-not-allowed' || e === 'audio-capture' ? t('e_perm') : e === 'network' ? t('e_net') : e === 'unsupported' || e === 'language-not-supported' ? t('e_sup') : t('e_none'); got && got(0); }
+    busy = false; draw();
+  }
+  // plays the model, then her own voice. Nothing is stored
+  async function compare() {
+    player.pause(); busy = true; msg = t('recs'); draw();
+    try {
+      const url = await recordClip(1600 + w.length * 250); if (!alive()) return; msg = t('cmpT'); draw();
+      const play = src => new Promise(done => { player.src = src; player.onended = player.onerror = done; player.play().catch(done); });
+      await play('data:audio/mpeg;base64,' + AUDIO[w]); if (alive()) await play(url); player.onended = player.onerror = null; URL.revokeObjectURL(url); msg = '';
+    } catch { msg = t('e_perm'); }
+    busy = false; if (alive()) draw();
+  }
+  draw();
+}
+function consent(then) {
+  if (S.mic) return then();
+  dlg.innerHTML = `<h2>${t('askT')}</h2><p style="margin:12px 0;text-align:start">${t('ask')}</p><div class="row mid"><button class="btn alt" id="x">${t('no')}</button><button class="btn" id="y">${t('agree')}</button></div>`;
+  $('#x').onclick = () => dlg.close(); $('#y').onclick = () => { S.mic = 1; save(); dlg.close(); then(); }; dlg.showModal();
+}
+function speak(w) {
+  again = () => speak(w); const W = Object.keys(WI).filter(x => x.length > 1 && stg(WI[x].c)[0]);
+  if (!w) {
+    app.innerHTML = `<section class="box"><h2 style="font-size:26px">${t('speak')}</h2><p style="margin:8px 0 14px">${t('speakT')}</p><div class="wl">${W.map(x => `<button data-w="${x}">${pic(WI[x].pic)}<span class="jp">${x}</span>${esc(WI[x].tr[li()])}${stars(S.sp[x] || 0)}</button>`).join('')}</div></section>`;
+    app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { speak(b.dataset.w); window.scrollTo(0, 0); }); return;
+  }
+  app.innerHTML = `<div class="act"><section class="box card" id="sp"></section><div class="row mid"><button class="btn alt" id="b">${t('other')}</button><button class="btn" id="n">${t('next')}</button></div></div>`;
+  speakBox($('#sp'), w); say(w); $('#b').onclick = () => speak(); $('#n').onclick = () => { speak(W[(W.indexOf(w) + 1) % W.length]); window.scrollTo(0, 0); };
+}
+
 // studio: draw any known word in a chosen ink, keep the drawing
 const poster = w => { const a = S.art[w]; return `<div class="post"><span>${pic(WI[w].pic)}</span><div>${a.s.map(x => mini(x, a.i)).join('')}</div><small>${esc(WI[w].tr[li()])}</small></div>`; };
 function studio(w) {
@@ -340,17 +431,17 @@ function album() {
   const hard = Object.keys(S.k).filter(k => S.k[k].bad > 0 && S.k[k].b < 3).sort((a, b) => S.k[b].bad / S.k[b].n - S.k[a].bad / S.k[a].n).slice(0, 8);
   app.innerHTML = `<div class="row" style="margin-bottom:12px">${T.map((x, i) => `<button class="small" data-t="${i}" aria-pressed="${i === tab}">${t(x)}</button>`).join('')}</div><section class="box" style="max-width:680px">${body}</section>
   <details class="box" style="max-width:680px"><summary>${t('par')}</summary><div class="in"><div class="stat"><span><b>${Object.keys(S.k).filter(k => S.k[k].b >= 3).length} / 51</b>${t('lk')}</span><span><b>${Object.values(S.days).filter(x => x > 20).length}</b>${t('ld')}</span><span><b>${Math.round(Object.values(S.days).reduce((a, b) => a + b, 0) / 60)}</b>${t('lm')}</span></div>${hard.length ? `<p>${t('hard')} : <span class="jp" style="font-size:22px">${hard.join(' ')}</span></p>` : ''}<div class="row"><button class="small" id="ed">${t('edit')}</button><button class="small" id="al" aria-pressed="${!!S.all}">${t('all')}</button><button class="small" id="rs">${t('reset')}</button></div>
-  <p class="cred">${li() ? 'Порядок черт' : 'Ordre des traits'} : <a href="https://kanjivg.tagaini.net">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. ${li() ? 'Голос' : 'Voix'} : VOICEVOX:四国めたん. ${li() ? 'Картинки слов' : 'Images des mots'} : Fluent Emoji, Microsoft, MIT. ${li() ? 'Шрифты' : 'Polices'} : Klee One, RocknRoll One, Nunito, OFL.</p></div></details>`;
+  <p class="cred">${li() ? 'Порядок черт' : 'Ordre des traits'} : <a href="https://kanjivg.tagaini.net">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. ${li() ? 'Голос' : 'Voix'} : VOICEVOX:四国めたん. ${li() ? 'Картинки слов' : 'Images des mots'} : Fluent Emoji, Microsoft, MIT. ${li() ? 'Чтения слов' : 'Lectures des mots'} : <a href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict/JMnedict</a>, EDRDG, CC BY-SA 4.0. ${li() ? 'Шрифты' : 'Polices'} : Klee One, RocknRoll One, Nunito, OFL.</p></div></details>`;
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = +b.dataset.t; album(); });
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => kanaCard(b.dataset.k));
-  $('#ed').onclick = setup; $('#al').onclick = () => { S.all = S.all ? 0 : 1; save(); album(); $('details').open = true; };
-  $('#rs').onclick = () => { dlg.innerHTML = `<h2>${t('sure')}</h2><div class="row mid" style="margin-top:16px"><button class="btn alt" id="x">${t('no')}</button><button class="btn" id="y">${t('yes')}</button></div>`; $('#x').onclick = () => dlg.close(); $('#y').onclick = () => { S.ch = {}; S.k = {}; S.days = {}; S.art = {}; S.round = null; S.all = 0; save(); dlg.close(); go('home', home); }; dlg.showModal(); };
+  $('#ed').onclick = () => go('heroine', () => { again = setup; setup(); }); $('#al').onclick = () => { S.all = S.all ? 0 : 1; save(); album(); $('details').open = true; };
+  $('#rs').onclick = () => { dlg.innerHTML = `<h2>${t('sure')}</h2><div class="row mid" style="margin-top:16px"><button class="btn alt" id="x">${t('no')}</button><button class="btn" id="y">${t('yes')}</button></div>`; $('#x').onclick = () => dlg.close(); $('#y').onclick = () => { S.ch = {}; S.k = {}; S.days = {}; S.art = {}; S.sp = {}; S.round = null; S.all = 0; save(); dlg.close(); go('home', home); }; dlg.showModal(); };
 }
 function kanaCard(k) {
   const K = KI[k];
   dlg.innerHTML = `<div class="duo">${pad}<div class="row mid">${spk(k, 1)}<h2 style="font-size:32px">${rom(k)}</h2><span class="dim">${t('says')} « ${esc(K.say[li()])} »</span></div><p class="hint">${esc(K.hint[li()])}</p><div class="row mid"><button class="small" id="a">${t('show')}</button><button class="small" id="w">${t('write')}</button><button class="small" id="x">${t('close')}</button></div></div>`;
   dlg.showModal(); animate($('#pad'), k); say(k); $('#a').onclick = () => { $('#pad').onpointerdown = null; animate($('#pad'), k); }; $('#w').onclick = () => tracer($('#pad'), k, {done: () => { chime(); say('l:' + k); }}); $('#x').onclick = () => dlg.close();
 }
-document.documentElement.style.setProperty('--hair', S.hair); document.documentElement.lang = S.lang; header();
+dress(); document.documentElement.lang = S.lang; header();
 if (!S.name) setup(); else if (location.hash === '#album') { view = 'album'; header(); album(); } else home();
 }
